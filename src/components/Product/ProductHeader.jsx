@@ -116,6 +116,13 @@ const GET_PRODUCT_BY_HANDLE = `
         { namespace: "air_reviews_product", key: "review_count" },
         { namespace: "custom", key: "sold_count" }
       ]) { key namespace type value }
+      sizeChartMeta: metafield(namespace: "custom", key: "size_chart") {
+        reference {
+          ... on Metaobject {
+            fields { key value type }
+          }
+        }
+      }
       collections(first: 20) { edges { node { handle title } } }
     }
   }
@@ -430,6 +437,19 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
     if (collectionHandles.includes("summer-somewhere")) return "Dispatches within 2 weeks";
     return null;
   }, [product]);
+
+  // Parse garment size chart from custom.size_chart metaobject
+  const sizeChartData = useMemo(() => {
+    const fields = product?.sizeChartMeta?.reference?.fields ?? [];
+    for (const field of fields) {
+      if (!field.value) continue;
+      try {
+        const parsed = JSON.parse(field.value);
+        if (Array.isArray(parsed?.columns) && Array.isArray(parsed?.rows)) return parsed;
+      } catch {}
+    }
+    return null;
+  }, [product?.sizeChartMeta]);
 
   // gallery state
   const [activeImg, setActiveImg] = useState(0);
@@ -1827,7 +1847,7 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
         </div>
       </section>
 
-      <SizeChartSlider isOpen={isSizeChartOpen} onClose={() => setIsSizeChartOpen(false)} descriptionHtml={product?.descriptionHtml} />
+      <SizeChartSlider isOpen={isSizeChartOpen} onClose={() => setIsSizeChartOpen(false)} descriptionHtml={product?.descriptionHtml} sizeChartData={sizeChartData} />
 
       <ProductImageModal
         isOpen={isModalOpen}

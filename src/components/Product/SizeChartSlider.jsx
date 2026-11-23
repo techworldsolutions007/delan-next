@@ -3,18 +3,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { X, Ruler, Info } from 'lucide-react';
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
-// Extract the first image URL from product description HTML — it's the garment size chart
-function extractGarmentImageUrl(descriptionHtml) {
-  if (!descriptionHtml || typeof window === 'undefined') return null;
-  try {
-    const doc = new DOMParser().parseFromString(descriptionHtml, 'text/html');
-    const img = doc.querySelector('img');
-    return img ? (img.src || img.getAttribute('src') || null) : null;
-  } catch {
-    return null;
-  }
-}
-
 // --- Static body measurements (all values in inches) ---
 const BODY_MEASUREMENTS_IN = [
   { size: 'XS',  bust: 32, waist: 26, hip: 35 },
@@ -28,25 +16,52 @@ const BODY_MEASUREMENTS_IN = [
 
 const toCm = (inches) => Math.round(inches * 2.54 * 10) / 10;
 
+// Convert range string "26-27" to CM or leave as-is
+const convertRangeStr = (rangeStr, unit) => {
+  if (unit === 'in' || !rangeStr) return rangeStr;
+  const parts = String(rangeStr).split('-');
+  if (parts.length === 2) {
+    const [a, b] = parts.map((n) => toCm(parseFloat(n.trim())));
+    return `${a}–${b}`;
+  }
+  const n = parseFloat(rangeStr);
+  return isNaN(n) ? rangeStr : String(toCm(n));
+};
+
+// Format metaobject field keys → readable labels
+const COLUMN_LABELS = {
+  size: 'Size',
+  waist_in: 'Waist',
+  hip_in: 'Hip',
+  full_length_in: 'Full Length',
+  bust_in: 'Bust',
+  chest_in: 'Chest',
+  shoulder_in: 'Shoulder',
+  length_in: 'Length',
+  inseam_in: 'Inseam',
+  sleeve_in: 'Sleeve',
+  rise_in: 'Rise',
+};
+
+const columnLabel = (key) =>
+  COLUMN_LABELS[key] ??
+  key.replace(/_in$/, '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
 // --- Table primitives ---
 const Table = ({ children }) => (
   <div className="w-full overflow-x-auto no-scrollbar rounded-lg border border-[#ede5ea]">
     <table className="min-w-full w-max text-left border-collapse">{children}</table>
   </div>
 );
-
 const TableHeader = ({ children }) => (
   <thead className="bg-[#faf5f7] border-b border-[#ede5ea]">{children}</thead>
 );
-
 const TableBody = ({ children }) => (
   <tbody className="divide-y divide-[#f5edf1]">{children}</tbody>
 );
-
 const TableRow = ({ children, className = "" }) => (
   <tr className={`transition-colors hover:bg-[#fdf8fa] ${className}`}>{children}</tr>
 );
-
 const TableHead = ({ children, className = "", ...props }) => (
   <th
     className={`h-10 px-3 sm:px-5 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9e7a8a] align-middle whitespace-nowrap montserrat-600 ${className}`}
@@ -55,24 +70,37 @@ const TableHead = ({ children, className = "", ...props }) => (
     {children}
   </th>
 );
-
 const TableCell = ({ children, className = "" }) => (
   <td className={`px-3 sm:px-5 py-3 align-middle text-[#3d2030] whitespace-nowrap text-[11px] tracking-[0.04em] montserrat-500 ${className}`}>
     {children}
   </td>
 );
 
+// Unit toggle pill
+const UnitToggle = ({ unit, setUnit }) => (
+  <div className="flex items-center rounded-full border border-[#ede5ea] overflow-hidden">
+    {['in', 'cm'].map((u) => (
+      <button
+        key={u}
+        type="button"
+        onClick={() => setUnit(u)}
+        className={`px-3.5 py-1.5 text-[9px] montserrat-600 uppercase tracking-[0.1em] transition-colors ${
+          unit === u ? 'bg-[#642c44] text-white' : 'text-[#9e7a8a] hover:text-[#642c44]'
+        }`}
+      >
+        {u === 'in' ? 'IN' : 'CM'}
+      </button>
+    ))}
+  </div>
+);
+
 // --- Main Component ---
-const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
+const SizeChartSlider = ({ isOpen, onClose, sizeChartData }) => {
+  const hasGarmentData = Array.isArray(sizeChartData?.columns) && Array.isArray(sizeChartData?.rows) && sizeChartData.rows.length > 0;
+
   const [activeTab, setActiveTab] = useState('body');
   const [unit, setUnit] = useState('in');
 
-  const garmentImageUrl = useMemo(
-    () => extractGarmentImageUrl(descriptionHtml),
-    [descriptionHtml]
-  );
-
-  // Reset state whenever the panel opens
   useEffect(() => {
     if (isOpen) {
       setActiveTab('body');
@@ -80,7 +108,13 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
     }
   }, [isOpen]);
 
-  const convert = (val) => unit === 'cm' ? toCm(val) : val;
+  const convertBody = (val) => unit === 'cm' ? toCm(val) : val;
+
+  // Non-size columns (all columns except "size")
+  const garmentCols = useMemo(
+    () => (sizeChartData?.columns ?? []).filter((c) => c !== 'size'),
+    [sizeChartData]
+  );
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -129,8 +163,8 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
             </button>
           </div>
 
-          {/* ── Tabs — only shown when product description contains an image (garment chart) ── */}
-          {garmentImageUrl && (
+          {/* ── Tabs — only show garment tab when metafield data is present ── */}
+          {hasGarmentData && (
             <div className="flex flex-shrink-0 border-b border-[#ede5ea]">
               {[
                 { key: 'body',    label: 'Body Size Chart' },
@@ -141,9 +175,7 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
                   type="button"
                   onClick={() => setActiveTab(key)}
                   className={`flex-1 py-3.5 text-[10px] montserrat-600 uppercase tracking-[0.16em] transition-colors relative ${
-                    activeTab === key
-                      ? 'text-[#642c44]'
-                      : 'text-[#9e7a8a] hover:text-[#642c44]'
+                    activeTab === key ? 'text-[#642c44]' : 'text-[#9e7a8a] hover:text-[#642c44]'
                   }`}
                 >
                   {label}
@@ -158,8 +190,8 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
           {/* ── Content ── */}
           <div className="flex-1 overflow-y-auto no-scrollbar">
 
-            {activeTab === 'garment' && garmentImageUrl ? (
-              /* ── Garment Size Chart ── */
+            {activeTab === 'garment' && hasGarmentData ? (
+              /* ── Garment Size Chart from metafield ── */
               <>
                 <div className="px-6 pt-8 pb-6 border-b border-[#f5edf1] text-center">
                   <h3 className="cormorant-garamond-700 text-[#642c44] text-[32px] sm:text-[38px] leading-tight tracking-[0.04em] uppercase mb-3">
@@ -177,17 +209,51 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
                   </p>
                 </div>
 
-                <div className="px-6 pt-6 pb-10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={garmentImageUrl}
-                    alt="Garment Size Chart"
-                    className="w-full h-auto rounded-lg border border-[#ede5ea]"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <p className="mt-4 px-0.5 text-[10px] text-[#b08898] montserrat-500 leading-relaxed tracking-[0.03em]">
-                    * These are actual garment measurements, not body measurements. For the best fit, compare with a garment you already own.
+                <div className="px-6 pt-6 pb-10 space-y-4">
+                  <div className="flex items-center justify-between px-0.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: '#fdf0f4' }}>
+                        <Ruler size={12} className="text-[#642c44]" />
+                      </div>
+                      <span className="montserrat-600 text-[9px] uppercase tracking-[0.22em] text-[#9e7a8a]">
+                        Garment Measurement
+                      </span>
+                    </div>
+                    <UnitToggle unit={unit} setUnit={setUnit} />
+                  </div>
+
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="text-[#642c44] font-black border-r border-[#ede5ea] w-16 text-center">
+                          SIZE
+                        </TableHead>
+                        {garmentCols.map((col) => (
+                          <TableHead key={col} className="text-center">
+                            {columnLabel(col)}
+                            {unit === 'cm' ? ' (cm)' : ' (in)'}
+                          </TableHead>
+                        ))}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sizeChartData.rows.map((row, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="font-bold text-[#642c44] bg-[#fdf8fa] border-r border-[#ede5ea] text-center tracking-[0.1em]">
+                            {row.size ?? row[sizeChartData.columns[0]]}
+                          </TableCell>
+                          {garmentCols.map((col) => (
+                            <TableCell key={col} className="text-center">
+                              {convertRangeStr(row[col], unit)}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+
+                  <p className="px-0.5 text-[10px] text-[#b08898] montserrat-500 leading-relaxed tracking-[0.03em]">
+                    * All measurements are in {unit === 'in' ? 'inches' : 'centimeters'}. These are actual garment measurements, not body measurements.
                   </p>
                 </div>
               </>
@@ -211,8 +277,6 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
                 </div>
 
                 <div className="px-6 pt-6 pb-10 space-y-4">
-
-                  {/* Section label + IN / CM toggle on same row */}
                   <div className="flex items-center justify-between px-0.5">
                     <div className="flex items-center gap-2.5">
                       <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: '#fdf0f4' }}>
@@ -222,27 +286,9 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
                         Body Measurement
                       </span>
                     </div>
-
-                    {/* IN / CM pill toggle */}
-                    <div className="flex items-center rounded-full border border-[#ede5ea] overflow-hidden">
-                      {(['in', 'cm']).map((u) => (
-                        <button
-                          key={u}
-                          type="button"
-                          onClick={() => setUnit(u)}
-                          className={`px-3.5 py-1.5 text-[9px] montserrat-600 uppercase tracking-[0.1em] transition-colors ${
-                            unit === u
-                              ? 'bg-[#642c44] text-white'
-                              : 'text-[#9e7a8a] hover:text-[#642c44]'
-                          }`}
-                        >
-                          {u === 'in' ? 'IN' : 'CM'}
-                        </button>
-                      ))}
-                    </div>
+                    <UnitToggle unit={unit} setUnit={setUnit} />
                   </div>
 
-                  {/* Body table */}
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -250,9 +296,7 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
                           SIZE
                         </TableHead>
                         {['BUST', 'WAIST', 'HIP'].map((col) => (
-                          <TableHead key={col} className="text-center">
-                            {col}
-                          </TableHead>
+                          <TableHead key={col} className="text-center">{col}</TableHead>
                         ))}
                       </TableRow>
                     </TableHeader>
@@ -262,9 +306,9 @@ const SizeChartSlider = ({ isOpen, onClose, descriptionHtml }) => {
                           <TableCell className="font-bold text-[#642c44] bg-[#fdf8fa] border-r border-[#ede5ea] text-center tracking-[0.1em]">
                             {row.size}
                           </TableCell>
-                          <TableCell className="text-center">{convert(row.bust)}</TableCell>
-                          <TableCell className="text-center">{convert(row.waist)}</TableCell>
-                          <TableCell className="text-center">{convert(row.hip)}</TableCell>
+                          <TableCell className="text-center">{convertBody(row.bust)}</TableCell>
+                          <TableCell className="text-center">{convertBody(row.waist)}</TableCell>
+                          <TableCell className="text-center">{convertBody(row.hip)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
