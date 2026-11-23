@@ -1,5 +1,8 @@
 import { Montserrat, Cormorant_Garamond } from 'next/font/google';
 import ClientLayout from '@/components/ClientLayout';
+import ClarityInit from '@/components/ClarityInit';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
+import MetaPixel from '@/components/MetaPixel';
 import './globals.css';
 
 const montserrat = Montserrat({
@@ -157,6 +160,20 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className={`${montserrat.variable} ${cormorantGaramond.variable}`}>
+        {/* GTM noscript fallback — must be first element in body */}
+        {process.env.NEXT_PUBLIC_GTM_ID && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${process.env.NEXT_PUBLIC_GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: 'none', visibility: 'hidden' }}
+            />
+          </noscript>
+        )}
+        <GoogleAnalytics />
+        <MetaPixel />
+        <ClarityInit />
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

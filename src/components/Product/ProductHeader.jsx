@@ -29,7 +29,7 @@ import {
   WISHLIST_STORAGE_KEY,
 } from "@/lib/wishlistStore";
 import { isPreorder } from "@/lib/preorder";
-import { trackAddToCart } from "@/lib/analytics";
+import { trackAddToCart, trackBuyNow, trackProductView, trackWishlistAdd, trackGoogleAdsAddToCart } from "@/lib/analytics";
 /* ---------------- Shopify query (no Apollo) ---------------- */
 const GET_PRODUCT_BY_HANDLE = `
   query getProductByHandle($handle: String!) {
@@ -905,10 +905,7 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
         await doCartLinesAdd(selectedVariant.id, 1);
       }
 
-      // ✅ Google Ads Add To Cart conversion
-      if (window.gtag_add_to_cart_conversion) {
-        window.gtag_add_to_cart_conversion();
-      }
+      trackGoogleAdsAddToCart();
 
       trackAddToCart({
         productGid: product?.id,
@@ -948,6 +945,7 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
       return;
     }
 
+    trackBuyNow({ productTitle: product?.title, variantTitle: selectedVariant?.title });
     setBuying(true);
     try {
       let cartId = localStorage.getItem(CART_ID_KEY);
