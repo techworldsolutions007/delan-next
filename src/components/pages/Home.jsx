@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState, Suspense } from "react";
 import LazySection from "@/components/LazySection";
 import NewsletterPopup from "../NewsletterPopup";
 import HeroSection from "../home/HeroSection";
+import BlackFridayStrip from "../home/BlackFridayStrip";
 // const CategoriesSection = React.lazy(() => import("../home/CategoriesSection"));
 const CategoriesSectionNew = React.lazy(() => import("../home/CategoriesSectionNew"));
 const InteractiveModelSection = React.lazy(() =>
@@ -215,6 +216,7 @@ export default function Home() {
         <>
           {/* Hero renders eagerly — no lazy boundary so LCP image is discovered immediately */}
           <HeroSection />
+          <BlackFridayStrip />
           {sections.map(({ key, ...section }) => (
             <LazySection key={key} {...section} />
           ))}

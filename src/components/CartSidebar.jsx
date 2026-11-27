@@ -357,8 +357,16 @@ export default function CartSidebar({ open, onOpenChange }) {
   useEffect(() => {
     if (!open) return;
     const snap = getCartSnapshot();
-    if (snap) setCart(snap);
-    fetchCart(true);
+    if (snap) {
+      // Show snapshot immediately so cart appears full during the slide-in animation,
+      // then silently refresh in the background after animation completes (~300 ms).
+      setCart(snap);
+      const t = setTimeout(() => fetchCart(false), 300);
+      return () => clearTimeout(t);
+    }
+    // No snapshot — wait for animation then show skeleton + fetch
+    const t = setTimeout(() => fetchCart(true), 300);
+    return () => clearTimeout(t);
   }, [open, fetchCart]);
 
   const scheduleQtySubmit = useCallback((lineId) => {
@@ -623,11 +631,11 @@ export default function CartSidebar({ open, onOpenChange }) {
                         <Link
                           href={`/products/${v?.product?.handle ?? ""}`}
                           onClick={() => onOpenChange?.(false)}
-                          className="shrink-0 block w-[88px] h-[88px] rounded-lg overflow-hidden bg-neutral-100"
+                          className="shrink-0 block w-[72px] h-[96px] rounded-lg overflow-hidden bg-neutral-100"
                           aria-label={title}
                         >
                           {img ? (
-                            <Image src={img} alt={alt} width={88} height={88} className="object-cover w-full h-full" />
+                            <Image src={img} alt={alt} width={72} height={96} sizes="72px" quality={60} className="object-cover w-full h-full" />
                           ) : (
                             <div className="w-full h-full bg-neutral-100" />
                           )}
@@ -800,16 +808,62 @@ export default function CartSidebar({ open, onOpenChange }) {
         </div>
 
         {/* ── FOOTER ── */}
-        {lines.length > 0 && (
+        {lines.length > 0 && (() => {
+          const currency      = subtotal?.currencyCode ?? "INR";
+          const originalAmt   = Number.parseFloat(subtotal?.amount ?? 0);
+          const discountedAmt = originalAmt * 0.80;
+          const savings       = originalAmt * 0.20;
+
+          // Exact formatter — shows paise when non-integer
+          const fmtExact = (amt) => {
+            const hasDecimals = amt % 1 !== 0;
+            try {
+              return new Intl.NumberFormat("en-IN", {
+                style: "currency", currency,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: hasDecimals ? 2 : 0,
+              }).format(amt);
+            } catch {
+              return `₹${amt.toFixed(hasDecimals ? 2 : 0)}`;
+            }
+          };
+
+          return (
           <div
             className="shrink-0 border-t border-neutral-100 bg-white px-5 pt-4"
             style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}
           >
-            {/* Subtotal row */}
-            <div className="flex items-center justify-between mb-4">
+            {/* Black Friday promo pill — single line */}
+            <div className="flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-lg bg-[#642c44]/8 border border-[#642c44]/20">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[9px] shrink-0">🏷️</span>
+                <span className="montserrat-500 text-[10px] tracking-[0.03em] text-[#642c44] uppercase truncate">
+                  Black Friday - 20% Off
+                </span>
+              </div>
+              <span className="montserrat-700 text-[10px] tracking-[0.05em] text-[#642c44] bg-[#642c44]/10 px-2 py-0.5 rounded shrink-0">
+                BLACKFRIDAY20
+              </span>
+            </div>
+
+            {/* Subtotal row — slashed original + discounted */}
+            <div className="flex items-center justify-between mb-1.5">
               <span className="text-[13px] text-neutral-500">Subtotal</span>
-              <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
-                {fmt(subtotal?.amount ?? 0, subtotal?.currencyCode ?? "INR")}
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] text-neutral-400 line-through tabular-nums">
+                  {fmt(originalAmt, currency)}
+                </span>
+                <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
+                  {fmtExact(discountedAmt)}
+                </span>
+              </div>
+            </div>
+
+            {/* Savings line — exact paise */}
+            <div className="flex items-center justify-between mb-4">
+              <span className="montserrat-500 text-[11px] text-emerald-600">You save</span>
+              <span className="montserrat-600 text-[11px] text-emerald-600 tabular-nums">
+                {fmtExact(savings)} (20% off)
               </span>
             </div>
 
@@ -828,7 +882,8 @@ export default function CartSidebar({ open, onOpenChange }) {
               Shipping and taxes calculated at checkout.
             </p>
           </div>
-        )}
+          );
+        })()}
 
       </SheetContent>
     </Sheet>
@@ -839,7 +894,7 @@ export default function CartSidebar({ open, onOpenChange }) {
 function CartSkeleton() {
   return (
     <div className="flex gap-3 animate-pulse">
-      <div className="h-[88px] w-[88px] rounded-lg bg-neutral-100 shrink-0" />
+      <div className="h-[96px] w-[72px] rounded-lg bg-neutral-100 shrink-0" />
       <div className="flex-1 space-y-2.5 pt-0.5">
         <div className="h-3.5 w-4/5 bg-neutral-100 rounded" />
         <div className="h-3 w-2/5 bg-neutral-100 rounded" />

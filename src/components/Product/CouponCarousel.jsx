@@ -3,8 +3,8 @@ import React, { useCallback, useMemo, useState } from "react";
 import CouponTicket from "./CouponTicket";
 
 export const DEFAULT_COUPONS = [
+  { code: "BLACKFRIDAY20", text: "Flat 20% OFF Black Friday Special", amount: 0, items: 0 },
   { code: "DELANFAMILY", text: "Enjoy 10% OFF on your first order", amount: 0, items: 0 },
-  { code: "5FCAS1Y86JBC", text: "Flat 10% OFF on Denim Edit", amount: 0, items: 0 },
 ];
 
 export default function CouponCarousel({ coupons = DEFAULT_COUPONS }) {
