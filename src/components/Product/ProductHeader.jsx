@@ -439,12 +439,16 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
   }, [product]);
 
   // Parse garment size chart from custom.size_chart metaobject
+  // Supports two formats:
+  //   multi-table:  { tables: [{ label, columns, rows }, ...] }
+  //   single-table: { columns, rows }  (legacy / simple products)
   const sizeChartData = useMemo(() => {
     const fields = product?.sizeChartMeta?.reference?.fields ?? [];
     for (const field of fields) {
       if (!field.value) continue;
       try {
         const parsed = JSON.parse(field.value);
+        if (Array.isArray(parsed?.tables) && parsed.tables.length > 0) return parsed;
         if (Array.isArray(parsed?.columns) && Array.isArray(parsed?.rows)) return parsed;
       } catch {}
     }

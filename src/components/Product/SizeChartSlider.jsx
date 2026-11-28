@@ -94,27 +94,75 @@ const UnitToggle = ({ unit, setUnit }) => (
   </div>
 );
 
+// Normalize sizeChartData into a unified tables array regardless of format
+const normalizeTables = (data) => {
+  if (!data) return [];
+  if (Array.isArray(data.tables) && data.tables.length > 0) return data.tables;
+  if (Array.isArray(data.columns) && Array.isArray(data.rows)) return [{ label: null, columns: data.columns, rows: data.rows }];
+  return [];
+};
+
+// Single garment table block
+const GarmentTable = ({ table, unit }) => {
+  const cols = table.columns.filter((c) => c !== 'size');
+  return (
+    <div className="space-y-3">
+      {table.label && (
+        <div className="flex items-center gap-2 px-0.5">
+          <span className="montserrat-700 text-[10px] uppercase tracking-[0.2em] text-[#642c44]">
+            {table.label}
+          </span>
+          <div className="flex-1 h-px bg-[#ede5ea]" />
+        </div>
+      )}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="text-[#642c44] font-black border-r border-[#ede5ea] w-16 text-center">
+              SIZE
+            </TableHead>
+            {cols.map((col) => (
+              <TableHead key={col} className="text-center">
+                {columnLabel(col)}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {table.rows.map((row, i) => (
+            <TableRow key={i}>
+              <TableCell className="font-bold text-[#642c44] bg-[#fdf8fa] border-r border-[#ede5ea] text-center tracking-[0.1em]">
+                {row.size ?? row[table.columns[0]]}
+              </TableCell>
+              {cols.map((col) => (
+                <TableCell key={col} className="text-center">
+                  {convertRangeStr(row[col], unit)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+};
+
 // --- Main Component ---
 const SizeChartSlider = ({ isOpen, onClose, sizeChartData }) => {
-  const hasGarmentData = Array.isArray(sizeChartData?.columns) && Array.isArray(sizeChartData?.rows) && sizeChartData.rows.length > 0;
+  const tables = useMemo(() => normalizeTables(sizeChartData), [sizeChartData]);
+  const hasGarmentData = tables.length > 0 && tables.some((t) => t.rows?.length > 0);
 
   const [activeTab, setActiveTab] = useState('body');
   const [unit, setUnit] = useState('in');
 
   useEffect(() => {
     if (isOpen) {
-      setActiveTab('body');
+      setActiveTab(hasGarmentData ? 'garment' : 'body');
       setUnit('in');
     }
-  }, [isOpen]);
+  }, [isOpen, hasGarmentData]);
 
   const convertBody = (val) => unit === 'cm' ? toCm(val) : val;
-
-  // Non-size columns (all columns except "size")
-  const garmentCols = useMemo(
-    () => (sizeChartData?.columns ?? []).filter((c) => c !== 'size'),
-    [sizeChartData]
-  );
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -167,8 +215,8 @@ const SizeChartSlider = ({ isOpen, onClose, sizeChartData }) => {
           {hasGarmentData && (
             <div className="flex flex-shrink-0 border-b border-[#ede5ea]">
               {[
-                { key: 'body',    label: 'Body Size Chart' },
                 { key: 'garment', label: 'Garment Size Chart' },
+                { key: 'body',    label: 'Body Size Chart' },
               ].map(({ key, label }) => (
                 <button
                   key={key}
@@ -209,7 +257,7 @@ const SizeChartSlider = ({ isOpen, onClose, sizeChartData }) => {
                   </p>
                 </div>
 
-                <div className="px-6 pt-6 pb-10 space-y-4">
+                <div className="px-6 pt-6 pb-10 space-y-6">
                   <div className="flex items-center justify-between px-0.5">
                     <div className="flex items-center gap-2.5">
                       <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: '#fdf0f4' }}>
@@ -222,35 +270,9 @@ const SizeChartSlider = ({ isOpen, onClose, sizeChartData }) => {
                     <UnitToggle unit={unit} setUnit={setUnit} />
                   </div>
 
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-[#642c44] font-black border-r border-[#ede5ea] w-16 text-center">
-                          SIZE
-                        </TableHead>
-                        {garmentCols.map((col) => (
-                          <TableHead key={col} className="text-center">
-                            {columnLabel(col)}
-                            {unit === 'cm' ? ' (cm)' : ' (in)'}
-                          </TableHead>
-                        ))}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {sizeChartData.rows.map((row, i) => (
-                        <TableRow key={i}>
-                          <TableCell className="font-bold text-[#642c44] bg-[#fdf8fa] border-r border-[#ede5ea] text-center tracking-[0.1em]">
-                            {row.size ?? row[sizeChartData.columns[0]]}
-                          </TableCell>
-                          {garmentCols.map((col) => (
-                            <TableCell key={col} className="text-center">
-                              {convertRangeStr(row[col], unit)}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  {tables.map((table, idx) => (
+                    <GarmentTable key={idx} table={table} unit={unit} />
+                  ))}
 
                   <p className="px-0.5 text-[10px] text-[#b08898] montserrat-500 leading-relaxed tracking-[0.03em]">
                     * All measurements are in {unit === 'in' ? 'inches' : 'centimeters'}. These are actual garment measurements, not body measurements.
