@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /account/
-Disallow: /api/
-Disallow: /search
-Disallow: /_next/
-
-Sitemap: https://delan.in/sitemap.xml
-Host: https://delan.in
