@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { isSaleActive } from '@/lib/saleConfig';
 
 const DESKTOP_VIDEO  = "https://cdn.shopify.com/videos/c/o/v/28079305312041e59798fdf5efe3493b.mp4";
 const MOBILE_VIDEO   = "https://cdn.shopify.com/videos/c/o/v/4ae9b91b7548404e97e19991b1cd7bb9.mp4";
@@ -37,6 +38,27 @@ export default function HeroSlider() {
     }, isIOS ? 1500 : 500);
     return () => clearTimeout(t);
   }, [isIOS]);
+
+  // Pause the hero while the cart drawer is open. A full-screen video decoding
+  // underneath a fading scrim and a sliding panel is the most expensive thing on
+  // this page, and it was competing with the drawer animation for frames.
+  // Navbar dispatches cart:state-change whenever the drawer opens or closes.
+  useEffect(() => {
+    let pausedByCart = false;
+    const onCartState = (e) => {
+      const video = videoRef.current;
+      if (!video) return;
+      if (e.detail?.open) {
+        // Don't touch a video that was never playing (autoplay blocked, iOS delay).
+        if (!video.paused) { video.pause(); pausedByCart = true; }
+      } else if (pausedByCart) {
+        pausedByCart = false;
+        video.play()?.catch(() => {});
+      }
+    };
+    window.addEventListener('cart:state-change', onCartState);
+    return () => window.removeEventListener('cart:state-change', onCartState);
+  }, []);
 
   // Loop 3 s before the actual end so the final frames never show
   useEffect(() => {
@@ -88,30 +110,34 @@ export default function HeroSlider() {
       {/* Gradient — concentrated at bottom where text sits */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none" />
 
-      {/* Black Friday text overlay — anchored to bottom */}
+      {/* Text overlay — anchored to bottom */}
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center z-10 text-white text-center px-4 pb-8 sm:pb-10 md:pb-12">
-        <h1 className="sr-only">Black Friday Sale — Delan Premium Women&apos;s Fashion</h1>
+        <h1 className="sr-only">Delan Premium Women&apos;s Fashion</h1>
 
-        {/* Eyebrow */}
-        <p className="montserrat-500 text-[8px] sm:text-[9px] md:text-[11px] tracking-[0.45em] uppercase text-white/75 mb-1.5 md:mb-2">
-          Flat 20% Off
-        </p>
+        {isSaleActive() && (
+          <>
+            {/* Eyebrow */}
+            <p className="montserrat-500 text-[8px] sm:text-[9px] md:text-[11px] tracking-[0.45em] uppercase text-white/75 mb-1.5 md:mb-2">
+              Flat 20% Off
+            </p>
 
-        {/* Main headline */}
-        <p
-          className="cormorant-garamond-300 text-white leading-none"
-          style={{ fontSize: 'clamp(38px, 7vw, 88px)' }}
-        >
-          BLACK FRIDAY
-        </p>
+            {/* Main headline */}
+            <p
+              className="cormorant-garamond-300 text-white leading-none"
+              style={{ fontSize: 'clamp(38px, 7vw, 88px)' }}
+            >
+              BLACK FRIDAY
+            </p>
 
-        {/* Dates */}
-        <p className="montserrat-400 text-[8px] sm:text-[9px] md:text-[11px] tracking-[0.42em] uppercase text-white/65 mt-1.5 md:mt-2">
-          26 Nov – 1 Dec
-        </p>
+            {/* Dates */}
+            <p className="montserrat-400 text-[8px] sm:text-[9px] md:text-[11px] tracking-[0.42em] uppercase text-white/65 mt-1.5 md:mt-2">
+              26 Nov – 1 Dec
+            </p>
+          </>
+        )}
 
         {/* CTA */}
-        <div className="mt-4 md:mt-7">
+        <div className={isSaleActive() ? 'mt-4 md:mt-7' : 'mt-0'}>
           <Button
             asChild
             className="montserrat-700 uppercase leading-snug tracking-[0.3em] py-5 px-5 text-[13px] md:text-[15px] border border-white bg-transparent text-white hover:bg-white hover:text-primary transition-all duration-300 shadow-lg"

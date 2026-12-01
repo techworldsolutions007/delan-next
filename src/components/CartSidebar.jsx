@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SHEET_OPEN_MS, SHEET_CLOSE_MS } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, X, RefreshCw, Trash2 } from "lucide-react";
 import { shopify } from "@/lib/shopify";
 import { releaseFocusForCheckout } from "@/lib/checkout-helpers";
 import { fetchAllLooksLite, pickLookMatesForCart } from "@/lib/looks";
+import { isSaleActive } from '@/lib/saleConfig';
 
 /* ----------------------------- GraphQL queries ---------------------------- */
 const CART_QUERY = /* GraphQL */ `
@@ -185,18 +186,29 @@ export default function CartSidebar({ open, onOpenChange }) {
   const timersRef = useRef({});
   const lastWriteTSRef = useRef(0);
 
-  // Back-button closes the cart instead of navigating away
+  // Back-button closes the cart instead of navigating away.
+  //
+  // history.pushState / history.back() are NOT cheap here: the Next.js App Router
+  // patches them so they stay in sync with usePathname/useSearchParams, so every
+  // call re-renders the whole route tree, and history.back() additionally fires a
+  // popstate the router handles by restoring the tree. Running either while the
+  // drawer is sliding blocked the main thread for hundreds of ms in the middle of
+  // the animation. Both are therefore deferred until the slide has finished.
   const historyPushedRef = useRef(false);
   useEffect(() => {
+    let t;
     if (open) {
-      history.pushState({ cartOpen: true }, '');
-      historyPushedRef.current = true;
+      t = setTimeout(() => {
+        if (history.state?.cartOpen !== true) history.pushState({ cartOpen: true }, '');
+        historyPushedRef.current = true;
+      }, SHEET_OPEN_MS);
     } else if (historyPushedRef.current) {
       historyPushedRef.current = false;
-      if (history.state?.cartOpen === true) {
-        history.back();
-      }
+      t = setTimeout(() => {
+        if (history.state?.cartOpen === true) history.back();
+      }, SHEET_CLOSE_MS);
     }
+    return () => clearTimeout(t);
   }, [open]);
 
   useEffect(() => {
@@ -359,13 +371,13 @@ export default function CartSidebar({ open, onOpenChange }) {
     const snap = getCartSnapshot();
     if (snap) {
       // Show snapshot immediately so cart appears full during the slide-in animation,
-      // then silently refresh in the background after animation completes (~300 ms).
+      // then silently refresh in the background once the slide has finished.
       setCart(snap);
-      const t = setTimeout(() => fetchCart(false), 300);
+      const t = setTimeout(() => fetchCart(false), SHEET_OPEN_MS);
       return () => clearTimeout(t);
     }
     // No snapshot — wait for animation then show skeleton + fetch
-    const t = setTimeout(() => fetchCart(true), 300);
+    const t = setTimeout(() => fetchCart(true), SHEET_OPEN_MS);
     return () => clearTimeout(t);
   }, [open, fetchCart]);
 
@@ -543,7 +555,10 @@ export default function CartSidebar({ open, onOpenChange }) {
   /* --------------------------------- UI ----------------------------------- */
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:w-[440px] p-0 flex flex-col gap-0 overflow-hidden z-[120] h-[100dvh]">
+      {/* h-full (not 100dvh): inset-y-0 already spans the viewport, and a dvh
+          height re-measures every time a mobile URL bar shows or hides, which
+          relaid out the whole drawer in the middle of the slide. */}
+      <SheetContent className="w-full sm:w-[440px] p-0 flex flex-col gap-0 overflow-hidden z-[120] h-full">
 
         {/* ── HEADER ── */}
         <div className="shrink-0 flex items-center justify-between px-5 h-14 border-b border-neutral-100">
@@ -828,44 +843,60 @@ export default function CartSidebar({ open, onOpenChange }) {
             }
           };
 
+          const saleOn = isSaleActive();
+
           return (
           <div
             className="shrink-0 border-t border-neutral-100 bg-white px-5 pt-4"
             style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}
           >
-            {/* Black Friday promo pill — single line */}
-            <div className="flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-lg bg-[#642c44]/8 border border-[#642c44]/20">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-[9px] shrink-0">🏷️</span>
-                <span className="montserrat-500 text-[10px] tracking-[0.03em] text-[#642c44] uppercase truncate">
-                  Black Friday - 20% Off
-                </span>
-              </div>
-              <span className="montserrat-700 text-[10px] tracking-[0.05em] text-[#642c44] bg-[#642c44]/10 px-2 py-0.5 rounded shrink-0">
-                BLACKFRIDAY20
-              </span>
-            </div>
+            {saleOn && (
+              <>
+                {/* Black Friday promo pill — single line */}
+                <div className="flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-lg bg-[#642c44]/8 border border-[#642c44]/20">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[9px] shrink-0">🏷️</span>
+                    <span className="montserrat-500 text-[10px] tracking-[0.03em] text-[#642c44] uppercase truncate">
+                      Black Friday - 20% Off
+                    </span>
+                  </div>
+                  <span className="montserrat-700 text-[10px] tracking-[0.05em] text-[#642c44] bg-[#642c44]/10 px-2 py-0.5 rounded shrink-0">
+                    BLACKFRIDAY20
+                  </span>
+                </div>
 
-            {/* Subtotal row — slashed original + discounted */}
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[13px] text-neutral-500">Subtotal</span>
-              <div className="flex items-center gap-2">
-                <span className="text-[12px] text-neutral-400 line-through tabular-nums">
+                {/* Subtotal row — slashed original + discounted */}
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[13px] text-neutral-500">Subtotal</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[12px] text-neutral-400 line-through tabular-nums">
+                      {fmt(originalAmt, currency)}
+                    </span>
+                    <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
+                      {fmtExact(discountedAmt)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Savings line — exact paise */}
+                <div className="flex items-center justify-between mb-4">
+                  <span className="montserrat-500 text-[11px] text-emerald-600">You save</span>
+                  <span className="montserrat-600 text-[11px] text-emerald-600 tabular-nums">
+                    {fmtExact(savings)} (20% off)
+                  </span>
+                </div>
+              </>
+            )}
+
+            {!saleOn && (
+              /* Regular subtotal row */
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[13px] text-neutral-500">Subtotal</span>
+                <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
                   {fmt(originalAmt, currency)}
                 </span>
-                <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
-                  {fmtExact(discountedAmt)}
-                </span>
               </div>
-            </div>
-
-            {/* Savings line — exact paise */}
-            <div className="flex items-center justify-between mb-4">
-              <span className="montserrat-500 text-[11px] text-emerald-600">You save</span>
-              <span className="montserrat-600 text-[11px] text-emerald-600 tabular-nums">
-                {fmtExact(savings)} (20% off)
-              </span>
-            </div>
+            )}
 
             {/* Checkout button */}
             <button

@@ -1,11 +1,16 @@
 'use client';
 import React, { useCallback, useMemo, useState } from "react";
 import CouponTicket from "./CouponTicket";
+import { isSaleActive } from '@/lib/saleConfig';
 
-export const DEFAULT_COUPONS = [
+const ALL_COUPONS = [
   { code: "BLACKFRIDAY20", text: "Flat 20% OFF Black Friday Special", amount: 0, items: 0 },
   { code: "DELANFAMILY", text: "Enjoy 10% OFF on your first order", amount: 0, items: 0 },
 ];
+
+export const DEFAULT_COUPONS = isSaleActive()
+  ? ALL_COUPONS
+  : ALL_COUPONS.filter(c => c.code !== 'BLACKFRIDAY20');
 
 export default function CouponCarousel({ coupons = DEFAULT_COUPONS }) {
   const [copiedCode, setCopiedCode] = useState("");

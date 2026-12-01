@@ -4,6 +4,15 @@ import * as SheetPrimitive from "@radix-ui/react-dialog"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Slide durations, kept in one place so callers can line work up with the
+ * animation instead of landing in the middle of it. Keep these in step with the
+ * duration-[...] utilities below — Tailwind only picks up literal class names,
+ * so the numbers have to be written out there.
+ */
+export const SHEET_OPEN_MS = 450;
+export const SHEET_CLOSE_MS = 350;
+
 function Sheet({
   ...props
 }) {
@@ -55,7 +64,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-[120] flex flex-col gap-4 shadow-lg data-[state=open]:duration-[450ms] data-[state=closed]:duration-[350ms] data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=closed]:ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-[120] flex flex-col gap-4 shadow-lg data-[state=open]:duration-[450ms] data-[state=closed]:duration-[350ms] data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=closed]:ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [backface-visibility:hidden]",
           side === "right" &&
             "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
           side === "left" &&

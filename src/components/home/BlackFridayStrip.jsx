@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { isSaleActive } from '@/lib/saleConfig';
 
 const ITEMS = [
   '26 Nov – 1 Dec',
@@ -16,6 +17,8 @@ const SEP = (
 );
 
 export default function BlackFridayStrip() {
+  if (!isSaleActive()) return null;
+
   return (
     <div
       className="w-full overflow-hidden bg-[#642c44] border-y border-[#4e2235] py-[9px]"

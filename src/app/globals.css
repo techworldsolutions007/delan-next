@@ -272,6 +272,17 @@ html {
   overflow-x: clip;
 }
 
+/* Radix locks page scroll by putting `overflow: hidden` on <body>. A browser only
+   forwards <body>'s overflow to the viewport while <html>'s own overflow is
+   `visible` — and the `overflow-x: clip` above makes <html> the scroll container,
+   so that lock was a no-op and the page kept scrolling behind an open dialog or
+   the cart drawer. react-remove-scroll marks the locked state with
+   data-scroll-locked, so lock <html> too. scrollbar-gutter: stable above keeps
+   the layout from shifting when the scrollbar goes away. */
+html:has(body[data-scroll-locked]) {
+  overflow-y: hidden;
+}
+
 /* Author-level reset outside any layer — overrides browser UA visited colour */
 a:visited {
   color: inherit;
