@@ -1,11 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /account/
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
 
-# Make sure favicon and key assets are crawlable
-Allow: /favicon.ico
-Allow: /favicon.png
-Allow: /assets/
-Allow: /images/
-
-# Optional but recommended if you have a sitemap
-Sitemap: https://www.delan.in/sitemap.xml
+Sitemap: https://delan.in/sitemap.xml
+Host: https://delan.in
