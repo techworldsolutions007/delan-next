@@ -509,10 +509,36 @@ export default function CartSidebar({ open, onOpenChange }) {
     return () => { clearTimeout(noticeTimerRef.current); };
   }, []);
 
+  // Close the drawer AND unwind its back-button history entry BEFORE GoKwik opens.
+  // If the deferred history.back() from the open/close effect fires after GoKwik
+  // has mounted, GoKwik reads the popstate as the user pressing Back and shows
+  // its "Are you sure you want to cancel payment?" exit popup over a cart that
+  // never finished loading.
+  const closeDrawerThen = useCallback((next) => {
+    historyPushedRef.current = false; // stop the effect from calling history.back() later
+    onOpenChange?.(false);
+
+    if (typeof window === "undefined" || history.state?.cartOpen !== true) {
+      next();
+      return;
+    }
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("popstate", onPop);
+      next();
+    };
+    const onPop = () => setTimeout(finish, 50); // let the Next router settle first
+    window.addEventListener("popstate", onPop);
+    setTimeout(finish, 600); // safety net if popstate never arrives
+    history.back();
+  }, [onOpenChange]);
+
   const startGoKwikCheckout = useCallback(() => {
-    const closeDrawer = () => onOpenChange?.(false);
     const fallbackToShopify = () => {
-      closeDrawer();
+      onOpenChange?.(false);
       releaseFocusForCheckout();
       return checkoutUrl
         ? window.open(checkoutUrl, "_blank", "noopener,noreferrer")
@@ -524,7 +550,10 @@ export default function CartSidebar({ open, onOpenChange }) {
       return fallbackToShopify();
     }
 
-    closeDrawer();
+    closeDrawerThen(() => openGokwik(cartId, fallbackToShopify));
+  }, [cart?.id, checkoutUrl, onOpenChange, showNotice, closeDrawerThen]);
+
+  const openGokwik = (cartId, fallbackToShopify) => {
     releaseFocusForCheckout();
 
     try {
@@ -550,7 +579,7 @@ export default function CartSidebar({ open, onOpenChange }) {
       // fallback to Shopify
     }
     return fallbackToShopify();
-  }, [cart?.id, checkoutUrl, onOpenChange, showNotice]);
+  };
 
   /* --------------------------------- UI ----------------------------------- */
   return (
