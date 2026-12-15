@@ -36,6 +36,18 @@ const FAQ = () => {
           </p>
 
           <h2 className="text-lg font-bold text-primary/80 uppercase tracking-[0.12em] mt-10 mb-6 border-b border-primary/10 pb-2">
+            Customisation
+          </h2>
+
+          <h3 className={questionStyle}>Can I customise my order?</h3>
+          <p className={answerStyle}>
+            Yes. We can adjust length, fit, and certain details on select pieces. Customisation charges vary depending on the change required, and we will share the exact cost with you on WhatsApp or email before we begin. Work starts only after you confirm.
+          </p>
+          <p className={answerStyle}>
+            Please note: customised products are not eligible for return or exchange, except in the case of a manufacturing defect or an incorrect item being delivered.
+          </p>
+
+          <h2 className="text-lg font-bold text-primary/80 uppercase tracking-[0.12em] mt-10 mb-6 border-b border-primary/10 pb-2">
             Shipping &amp; Delivery
           </h2>
 

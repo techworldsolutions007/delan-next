@@ -85,7 +85,12 @@ const ReturnExchange = () => {
           <h2 className={headingStyle}>4. Non-Returnable Items</h2>
           <ul className={listStyle}>
             <li>Items marked as "Final Sale" or "Non-Returnable".</li>
-            <li>Customized or personalized products, unless received damaged or incorrect.</li>
+            <li>
+              Customised or personalised products are not eligible for return or exchange under any circumstances, except in the case of a manufacturing defect or an incorrect item being delivered.
+            </li>
+            <li>
+              Customisation charges are non-refundable. The applicable charges will be communicated to you on WhatsApp or email before we begin work, and payment confirms your acceptance of the customisation terms.
+            </li>
           </ul>
 
           <h2 className={headingStyle}>5. Reverse Pickup &amp; Processing</h2>

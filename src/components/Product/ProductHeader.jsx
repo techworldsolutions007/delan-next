@@ -153,6 +153,8 @@ const CART_ID_KEY = "shopifyCartId";
 const WISHLIST_KEY = WISHLIST_STORAGE_KEY;
 
 const SITE_BRAND_NAME = "DELAN"; // used ONLY when Shopify seo.title is empty
+const WHATSAPP_NUMBER = "919266246661";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://delan.in").replace(/\/$/, "");
 const ADD_TO_BAG_TRUST_BADGES = [
   { icon: Return, label: "7 Days Return / Exchanges" },
   { icon: Secure, label: "Secure Payments" },
@@ -1045,6 +1047,12 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
     emitWishlistEvent({ ids: next, added: !exists ? pid : null, removed: exists ? pid : null });
   }, [product?.id]);
 
+  const handleCustomSize = useCallback(() => {
+    const productUrl = `${SITE_URL}/products/${handle}`;
+    const message = `Hi DELAN! I'm interested in the ${product?.title ?? ""} and would like to customise it according to my measurements. Could you please assist me with the size customisation process?\n\nProduct link: ${productUrl}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  }, [product?.title, handle]);
+
   /* ---------- Thumbnails: drag AFTER slop; clicks still work ---------- */
   const DRAG_SLOP = 6;
   const CLICK_SUPPRESS_MS = 180;
@@ -1687,6 +1695,16 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
                             </button>
                           );
                         })}
+                        {isSizeOption && (
+                          <button
+                            type="button"
+                            onClick={handleCustomSize}
+                            aria-label="Request a custom size on WhatsApp"
+                            className="relative inline-flex h-9 sm:h-10 min-w-9 sm:min-w-10 items-center justify-center rounded-full px-3 sm:px-4 text-sm transition-all overflow-hidden border border-border bg-background text-foreground hover:bg-muted hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                          >
+                            CUSTOM
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
