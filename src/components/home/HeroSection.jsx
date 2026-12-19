@@ -2,13 +2,12 @@
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { isSaleActive } from '@/lib/saleConfig';
 
 const DESKTOP_VIDEO  = "https://cdn.shopify.com/videos/c/o/v/28079305312041e59798fdf5efe3493b.mp4";
 const MOBILE_VIDEO   = "https://cdn.shopify.com/videos/c/o/v/4ae9b91b7548404e97e19991b1cd7bb9.mp4";
 const DESKTOP_POSTER = "https://cdn.shopify.com/s/files/1/0714/4420/1639/files/frame-1.png?v=1795085728";
 const MOBILE_POSTER  = "https://cdn.shopify.com/s/files/1/0714/4420/1639/files/frame-1_1.png?v=1795086326";
-const SHOP_HREF      = '/collections/all';
+const SHOP_HREF      = '/collections/second-skin';
 
 const VIDEO_RATIO_MOBILE  = "9/16";
 const VIDEO_RATIO_DESKTOP = "21/9";
@@ -99,7 +98,7 @@ export default function HeroSlider() {
         poster={poster}
         controls={false}
         disablePictureInPicture
-        aria-label="Delan Black Friday hero video"
+        aria-label="Delan hero video"
         suppressHydrationWarning
       >
         <source src={DESKTOP_VIDEO} type="video/mp4" media="(min-width: 768px)" />
@@ -114,37 +113,13 @@ export default function HeroSlider() {
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center z-10 text-white text-center px-4 pb-8 sm:pb-10 md:pb-12">
         <h1 className="sr-only">Delan Premium Women&apos;s Fashion</h1>
 
-        {isSaleActive() && (
-          <>
-            {/* Eyebrow */}
-            <p className="montserrat-500 text-[8px] sm:text-[9px] md:text-[11px] tracking-[0.45em] uppercase text-white/75 mb-1.5 md:mb-2">
-              Flat 20% Off
-            </p>
-
-            {/* Main headline */}
-            <p
-              className="cormorant-garamond-300 text-white leading-none"
-              style={{ fontSize: 'clamp(38px, 7vw, 88px)' }}
-            >
-              BLACK FRIDAY
-            </p>
-
-            {/* Dates */}
-            <p className="montserrat-400 text-[8px] sm:text-[9px] md:text-[11px] tracking-[0.42em] uppercase text-white/65 mt-1.5 md:mt-2">
-              26 Nov – 1 Dec
-            </p>
-          </>
-        )}
-
         {/* CTA */}
-        <div className={isSaleActive() ? 'mt-4 md:mt-7' : 'mt-0'}>
-          <Button
-            asChild
-            className="montserrat-700 uppercase leading-snug tracking-[0.3em] py-5 px-5 text-[13px] md:text-[15px] border border-white bg-transparent text-white hover:bg-white hover:text-primary transition-all duration-300 shadow-lg"
-          >
-            <Link href={SHOP_HREF}>Shop Now</Link>
-          </Button>
-        </div>
+        <Button
+          asChild
+          className="montserrat-700 uppercase leading-snug tracking-[0.3em] py-5 px-5 text-[13px] md:text-[15px] border border-white bg-transparent text-white hover:bg-white hover:text-primary transition-all duration-300 shadow-lg"
+        >
+          <Link href={SHOP_HREF}>Shop Now</Link>
+        </Button>
       </div>
     </div>
   );

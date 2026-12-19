@@ -74,15 +74,46 @@ const FAQ = () => {
 
           <h3 className={questionStyle}>5. What is your return and exchange policy?</h3>
           <p className={answerStyle}>
-            We offer a 7-day return policy for refunds and a 7-day exchange policy for size or colour changes from the date of delivery. Items must be unused, unwashed, and in original packaging with tags intact. For complete details and eligibility conditions, please visit our{' '}
+            We offer a 7-day return and exchange window from the date of delivery. Items must be unused, unwashed, and in their original condition with all tags and packaging intact.
+          </p>
+          <p className={answerStyle}>
+            All return and exchange requests must be submitted through our official return portal. Requests made via email, WhatsApp, or any other channel cannot be accepted.
+          </p>
+          <p className={answerStyle}>
+            For complete eligibility conditions and step-by-step instructions, please visit our{' '}
             <a href="/returns-exchange" className={linkStyle}>Returns &amp; Exchanges</a> page.
+          </p>
+
+          <h3 className={questionStyle}>6. Will I receive a cash refund for my return?</h3>
+          <p className={answerStyle}>
+            In most cases, approved refunds are issued as <strong>store credit only</strong>. Credits are added to your DELAN account within 48 hours of approval and can be used to purchase any product from our brand. You can check your remaining credit balance in your profile.
+          </p>
+          <p className={answerStyle}>
+            However, refunds are processed to the <strong>original payment method</strong> in the following exceptional cases:
+          </p>
+          <ul className="list-disc pl-5 space-y-1 text-gray-700 leading-relaxed mb-4 montserrat-500 text-[15px]">
+            <li>Damaged or defective product received.</li>
+            <li>Return to Origin (RTO) on a fully prepaid order.</li>
+            <li>Lost or undelivered orders confirmed by our logistics team.</li>
+            <li>Order cancelled by DELAN due to stock or fulfilment issues.</li>
+            <li>Incorrect product, size, or colour delivered by DELAN.</li>
+          </ul>
+          <p className={answerStyle}>
+            Original payment method refunds are processed within 5-7 business days after verification.</p>
+
+          <h3 className={questionStyle}>7. How do I start a return or exchange?</h3>
+          <p className={answerStyle}>
+            Visit our return portal, enter your order number and email address, and follow the on-screen steps. Once submitted, our team will review your request within 1-2 business days and arrange a reverse pickup if approved.
+          </p>
+          <p className={answerStyle}>
+            <a href="https://delan1.myshopify.com/apps/return_prime" target="_blank" rel="noopener noreferrer" className={linkStyle}>Start a Return or Exchange &rarr;</a>
           </p>
 
           <h2 className="text-lg font-bold text-primary/80 uppercase tracking-[0.12em] mt-10 mb-6 border-b border-primary/10 pb-2">
             Customer Support
           </h2>
 
-          <h3 className={questionStyle}>6. How do I contact customer support?</h3>
+          <h3 className={questionStyle}>8. How do I contact customer support?</h3>
           <p className={answerStyle}>
             You can reach our customer support team by emailing us at{' '}
             <a href="mailto:support@delanonline.com" className={linkStyle}>support@delanonline.com</a>{' '}

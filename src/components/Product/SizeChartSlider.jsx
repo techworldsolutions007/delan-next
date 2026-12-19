@@ -246,7 +246,7 @@ const SizeChartSlider = ({ isOpen, onClose, sizeChartData }) => {
                     Garment Measurement
                   </h3>
                   <p className="montserrat-500 text-[11px] tracking-[0.06em] text-[#9e7a8a] max-w-sm mx-auto leading-relaxed">
-                    Actual size of the garment — compare with a piece you already own.
+                    Actual size of the garment. Compare with a piece you already own.
                   </p>
                 </div>
 

@@ -21,6 +21,25 @@ import ProductCard from "@/components/Product/ProductCard";
 const CART_ID_KEY = "shopifyCartId";
 const DEFAULT_SUBTITLE = "Every piece is a starting point. Style it yours.";
 
+// Edit this list to control which collections appear in the "Shop By Category"
+// grid and in what order. Use the Shopify collection handle (the slug from the
+// URL, e.g. /collections/denim-edit → "denim-edit").
+// Collections not in this list will be hidden; order here = order on site.
+const FEATURED_COLLECTIONS = [
+  "dresses",
+  "denim-edit",
+  "shop-all-new-in",
+  "bottoms",
+  "back-in-stock-bestsellers",
+  "dresses",
+  "maxi-midi-statements",
+  "the-evening-edit",
+  "all-trousers",
+  "global-silhouettes",
+  "the-classic-bootcut",
+  "all-tops",
+];
+
 // NOTE: we need a small cart fetch to read checkoutUrl if lines-add doesn't return it
 const CART_QUERY = /* GraphQL */ `
   query CartQuery($cartId: ID!) {
@@ -78,7 +97,7 @@ export default function TopProducts({
   title = "Shop By Category",
   subtitle = DEFAULT_SUBTITLE,
   showHeaderLink = true,
-  collectionsFirst = 12,
+  collectionsFirst = 50,
   productsFirst = 20,
 }) {
   const [loading, setLoading] = useState(true);
@@ -196,13 +215,15 @@ export default function TopProducts({
 
   /* ================== RENDER COLLECTIONS MODE ================== */
   if (mode === "collections") {
-    const collections = (data?.collections?.edges ?? []).map(({ node }) => ({
+    const allCollections = (data?.collections?.edges ?? []).map(({ node }) => ({
       id: node.id,
       handle: node.handle,
       title: node.title,
       imgUrl: node.image?.url || node.image?.src || "",
       altText: node.image?.altText || node.title,
     }));
+    const byHandle = Object.fromEntries(allCollections.map((c) => [c.handle, c]));
+    const collections = FEATURED_COLLECTIONS.map((h) => byHandle[h]).filter(Boolean);
 
     if (loading) {
       return (

@@ -177,7 +177,7 @@ const ShippingPolicy = () => {
               highly recommend providing a clear, un-edited unboxing video from
               the moment you open the outer shipping box. This is the fastest
               and most secure way for us to process your claim and arrange a
-              replacement or refund.
+              replacement or store credit.
             </li>
             <li>
               Please keep all original packaging until the issue is resolved, as
@@ -223,7 +223,7 @@ const ShippingPolicy = () => {
             <li>
               An RTO charge of Rs. 300 will be applicable to cover the two-way
               shipping cost. For prepaid orders, this amount will be deducted
-              from the refund. For COD orders, it will need to be settled
+              from the store credit. For COD orders, it will need to be settled
               separately.
             </li>
             <li>

@@ -4,7 +4,6 @@ import { QuickBuyProvider } from '@/context/QuickBuyContext';
 import { AuthProvider } from '@/components/context/AuthContext';
 import Navbar from './Navbar';
 import Marquee from './Marquee';
-import SaleBanner from './SaleBanner';
 import Footer from './Footer';
 import Testimonial from './home/Testimonial';
 import PrBanner from './home/PrBanner';
@@ -28,9 +27,7 @@ export default function ClientLayout({ children }) {
 <ShopifyCookiesInit domain={process.env.NEXT_PUBLIC_SHOP_COOKIE_DOMAIN ?? ''} />
         <ScrollToTop />
         <main className="min-h-screen flex flex-col">
-          <SaleBanner />
-          {/* Marquee hidden during Black Friday sale — restore after Nov 30 */}
-          {/* {!isProductPage && <Marquee />} */}
+          {!isProductPage && <Marquee />}
           <Navbar />
           <div
             className={isProductPage ? 'md:flex-grow' : 'flex-grow'}
