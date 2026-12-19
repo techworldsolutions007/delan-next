@@ -3,6 +3,8 @@ import ClientLayout from '@/components/ClientLayout';
 import ClarityInit from '@/components/ClarityInit';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import MetaPixel from '@/components/MetaPixel';
+import { CurrencyProvider } from '@/components/currency/CurrencyProvider';
+import { FALLBACK_RATES } from '@/lib/currency';
 import './globals.css';
 
 const montserrat = Montserrat({
@@ -174,7 +176,9 @@ export default function RootLayout({ children }) {
         <GoogleAnalytics />
         <MetaPixel />
         <ClarityInit />
-        <ClientLayout>{children}</ClientLayout>
+        <CurrencyProvider rates={FALLBACK_RATES}>
+          <ClientLayout>{children}</ClientLayout>
+        </CurrencyProvider>
       </body>
     </html>
   );

@@ -8,7 +8,8 @@ import { Minus, Plus, X, RefreshCw, Trash2 } from "lucide-react";
 import { shopify } from "@/lib/shopify";
 import { releaseFocusForCheckout } from "@/lib/checkout-helpers";
 import { fetchAllLooksLite, pickLookMatesForCart } from "@/lib/looks";
-import { isSaleActive } from '@/lib/saleConfig';
+import { useCurrency } from "@/components/currency/CurrencyProvider";
+import { convertFromInr, formatPrice } from "@/lib/currency";
 
 /* ----------------------------- GraphQL queries ---------------------------- */
 const CART_QUERY = /* GraphQL */ `
@@ -105,6 +106,21 @@ const PRODUCT_RECS = /* GraphQL */ `
   }
 `;
 
+const CART_BUYER_IDENTITY_UPDATE = /* GraphQL */ `
+  mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart {
+        id
+        checkoutUrl
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
 /* --------------------------------- Helpers -------------------------------- */
 const CART_ID_KEY = "shopifyCartId";
 const CART_SNAPSHOT_KEY = "shopifyCartSnapshot";
@@ -180,6 +196,7 @@ export default function CartSidebar({ open, onOpenChange }) {
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState({});
   const [notice, setNotice] = useState("");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const noticeTimerRef = useRef(null);
 
   const pendingQtyRef = useRef({});
@@ -266,11 +283,19 @@ export default function CartSidebar({ open, onOpenChange }) {
   // GoKwik SDK state
   const [gokwikReady, setGokwikReady] = useState(false);
 
+  const { currency, rates } = useCurrency();
+
   const showNotice = useCallback((msg) => {
     setNotice(msg);
     clearTimeout(noticeTimerRef.current);
     noticeTimerRef.current = setTimeout(() => setNotice(""), 2500);
   }, []);
+
+  const displayPrice = useCallback((amountInr) => {
+    const n = Number.parseFloat(amountInr ?? 0);
+    if (!Number.isFinite(n)) return formatPrice(0, currency);
+    return formatPrice(convertFromInr(n, currency, rates), currency);
+  }, [currency, rates]);
 
   const ensureCart = useCallback(async () => {
     let id = getStoredCartId();
@@ -581,6 +606,40 @@ export default function CartSidebar({ open, onOpenChange }) {
     return fallbackToShopify();
   };
 
+  const startAedCheckout = useCallback(() => {
+    const cartId = cart?.id;
+    if (!cartId) {
+      showNotice("Checkout is temporarily unavailable. Please try again.");
+      return;
+    }
+    setCheckoutLoading(true);
+
+    closeDrawerThen(async () => {
+      try {
+        const data = await withTimeout(
+          shopify(CART_BUYER_IDENTITY_UPDATE, { cartId, buyerIdentity: { countryCode: "AE" } })
+        ).then(unwrapAsync);
+
+        const errs = data?.cartBuyerIdentityUpdate?.userErrors;
+        if (errs?.length) throw new Error(errs.map((e) => e.message).join("; "));
+
+        const url = data?.cartBuyerIdentityUpdate?.cart?.checkoutUrl || checkoutUrl;
+        if (!url) throw new Error("No checkout URL returned.");
+
+        releaseFocusForCheckout();
+        window.location.href = url;
+      } catch (e) {
+        setCheckoutLoading(false);
+        showNotice(e?.message || "Could not start checkout. Please try again.");
+      }
+    });
+  }, [cart?.id, checkoutUrl, showNotice, closeDrawerThen]);
+
+  const handleCheckout = useCallback(() => {
+    if (currency === "AED") return startAedCheckout();
+    return startGoKwikCheckout();
+  }, [currency, startAedCheckout, startGoKwikCheckout]);
+
   /* --------------------------------- UI ----------------------------------- */
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -690,7 +749,7 @@ export default function CartSidebar({ open, onOpenChange }) {
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-[13px] font-medium text-neutral-900 line-clamp-2 leading-snug">{title}</p>
                             <span className="shrink-0 text-[13px] font-semibold tabular-nums text-neutral-900 ml-1">
-                              {fmt(lineTotal?.amount, lineTotal?.currencyCode)}
+                              {displayPrice(lineTotal?.amount)}
                             </span>
                           </div>
 
@@ -770,7 +829,7 @@ export default function CartSidebar({ open, onOpenChange }) {
                                 <p className="text-[12px] font-medium text-neutral-800 line-clamp-2 leading-snug">{p.title}</p>
                                 {price?.amount && (
                                   <span className="mt-0.5 block text-[12px] font-semibold tabular-nums text-neutral-900">
-                                    {fmt(price.amount, price.currencyCode)}
+                                    {displayPrice(price.amount)}
                                   </span>
                                 )}
                               </div>
@@ -822,11 +881,11 @@ export default function CartSidebar({ open, onOpenChange }) {
                               <p className="text-[12px] font-medium text-neutral-800 line-clamp-2 leading-snug">{p.title}</p>
                               <div className="mt-0.5 flex items-center gap-1.5">
                                 <span className="text-[12px] font-semibold tabular-nums text-neutral-900">
-                                  {fmt(price?.amount, price?.currencyCode)}
+                                  {displayPrice(price?.amount)}
                                 </span>
                                 {compare?.amount && Number(compare.amount) > Number(price?.amount ?? 0) ? (
                                   <span className="text-[10px] text-neutral-400 line-through tabular-nums">
-                                    {fmt(compare.amount, compare.currencyCode)}
+                                    {displayPrice(compare.amount)}
                                   </span>
                                 ) : null}
                               </div>
@@ -852,88 +911,24 @@ export default function CartSidebar({ open, onOpenChange }) {
         </div>
 
         {/* ── FOOTER ── */}
-        {lines.length > 0 && (() => {
-          const currency      = subtotal?.currencyCode ?? "INR";
-          const originalAmt   = Number.parseFloat(subtotal?.amount ?? 0);
-          const discountedAmt = originalAmt * 0.80;
-          const savings       = originalAmt * 0.20;
-
-          // Exact formatter — shows paise when non-integer
-          const fmtExact = (amt) => {
-            const hasDecimals = amt % 1 !== 0;
-            try {
-              return new Intl.NumberFormat("en-IN", {
-                style: "currency", currency,
-                minimumFractionDigits: 0,
-                maximumFractionDigits: hasDecimals ? 2 : 0,
-              }).format(amt);
-            } catch {
-              return `₹${amt.toFixed(hasDecimals ? 2 : 0)}`;
-            }
-          };
-
-          const saleOn = isSaleActive();
-
-          return (
+        {lines.length > 0 && (
           <div
             className="shrink-0 border-t border-neutral-100 bg-white px-5 pt-4"
             style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}
           >
-            {saleOn && (
-              <>
-                {/* Black Friday promo pill — single line */}
-                <div className="flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-lg bg-[#642c44]/8 border border-[#642c44]/20">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[9px] shrink-0">🏷️</span>
-                    <span className="montserrat-500 text-[10px] tracking-[0.03em] text-[#642c44] uppercase truncate">
-                      Black Friday - 20% Off
-                    </span>
-                  </div>
-                  <span className="montserrat-700 text-[10px] tracking-[0.05em] text-[#642c44] bg-[#642c44]/10 px-2 py-0.5 rounded shrink-0">
-                    BLACKFRIDAY20
-                  </span>
-                </div>
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-[13px] text-neutral-500">Subtotal</span>
+              <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
+                {displayPrice(subtotal?.amount)}
+              </span>
+            </div>
 
-                {/* Subtotal row — slashed original + discounted */}
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[13px] text-neutral-500">Subtotal</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[12px] text-neutral-400 line-through tabular-nums">
-                      {fmt(originalAmt, currency)}
-                    </span>
-                    <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
-                      {fmtExact(discountedAmt)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Savings line — exact paise */}
-                <div className="flex items-center justify-between mb-4">
-                  <span className="montserrat-500 text-[11px] text-emerald-600">You save</span>
-                  <span className="montserrat-600 text-[11px] text-emerald-600 tabular-nums">
-                    {fmtExact(savings)} (20% off)
-                  </span>
-                </div>
-              </>
-            )}
-
-            {!saleOn && (
-              /* Regular subtotal row */
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[13px] text-neutral-500">Subtotal</span>
-                <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
-                  {fmt(originalAmt, currency)}
-                </span>
-              </div>
-            )}
-
-            {/* Checkout button */}
             <button
               id="checkoutButton"
-              disabled={lines.length === 0 || !cart?.id || (!gokwikReady && !checkoutUrl)}
-              onClick={startGoKwikCheckout}
+              disabled={lines.length === 0 || !cart?.id || checkoutLoading || (currency !== "AED" && !gokwikReady && !checkoutUrl)}
+              onClick={handleCheckout}
               className="w-full h-14 flex items-center justify-center rounded-[12px] bg-primary text-white text-[15px] font-bold uppercase tracking-[0.15em] transition-all duration-300 active:scale-[0.98] shadow-sm hover:shadow-md hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
-              title={!gokwikReady && checkoutUrl ? "Loading checkout…" : "Proceed to Checkout"}
+              title={checkoutLoading ? "Loading checkout…" : "Proceed to Checkout"}
             >
               Proceed to Checkout
             </button>
@@ -942,8 +937,7 @@ export default function CartSidebar({ open, onOpenChange }) {
               Shipping and taxes calculated at checkout.
             </p>
           </div>
-          );
-        })()}
+        )}
 
       </SheetContent>
     </Sheet>
