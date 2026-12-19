@@ -138,7 +138,7 @@ const ReturnExchange = () => {
           </div>
           <ul className={listStyle}>
             <li>Return requests must be initiated within 7 days from the date of delivery through the return portal.</li>
-            <li>A reverse shipping fee of <strong>Rs. 300</strong> will be applicable and deducted from the store credit amount.</li>
+            <li>A reverse shipping fee of <strong>Rs. 300 per piece</strong> will be applicable and deducted from the store credit amount.</li>
             <li>Shipping charges paid at the time of order, if any, are non-refundable.</li>
             <li>Store credit is issued only after the returned product is received and passes quality inspection at our warehouse.</li>
             <li>Once approved, store credits are added to your DELAN account within <strong>48 hours</strong>.</li>
@@ -151,7 +151,7 @@ const ReturnExchange = () => {
           <ul className={listStyle}>
             <li>Products may be exchanged for a different size or colour of the same item, subject to availability.</li>
             <li>Exchange requests must be submitted through the return portal within 7 days of delivery.</li>
-            <li>An exchange processing fee of <strong>Rs. 300</strong> will be charged to cover reverse logistics.</li>
+            <li>An exchange processing fee of <strong>Rs. 300 per piece</strong> will be charged to cover reverse logistics.</li>
             <li>Once the request is approved, our team will arrange a reverse pickup from your address.</li>
             <li>If the requested size or colour is unavailable, you may choose store credit or an alternative product of equal value.</li>
             <li>Any price difference will be communicated and must be settled before the exchange is processed.</li>
