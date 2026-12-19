@@ -381,7 +381,13 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
 
   const triggerGokwikOrFallback = useCallback(
     async (cartId, maybeCheckoutUrl) => {
+      // Close any open drawer (cart sidebar, quick-buy) and release focus traps.
+      // Then wait for Sheet close animation before GoKwik mounts — otherwise
+      // Radix's focus guard blocks all interaction inside the GoKwik popup.
+      try { window.dispatchEvent(new CustomEvent("cart:close")); } catch { }
       releaseFocusForCheckout();
+      await new Promise((r) => setTimeout(r, 350));
+
       if (GOKWIK_ENABLED && GOKWIK_MID && typeof window.triggerGokwikCheckout === "function") {
         try {
           window.triggerGokwikCheckout(cartId);
@@ -1001,7 +1007,8 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
         checkoutUrl = await doCartLinesAdd(selectedVariant.id, 1, true);
       }
 
-      try { window.dispatchEvent(new CustomEvent("cart:item-added")); } catch { }
+      // { openCart: false } — cart sidebar must NOT open; GoKwik opens instead
+      try { window.dispatchEvent(new CustomEvent("cart:item-added", { detail: { openCart: false } })); } catch { }
 
       await triggerGokwikOrFallback(cartId, checkoutUrl);
     } catch (e) {

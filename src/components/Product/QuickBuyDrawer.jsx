@@ -157,7 +157,13 @@ export default function QuickBuyDrawer() {
 
   const triggerGokwikOrFallback = useCallback(
     async (cartId, maybeCheckoutUrl) => {
+      // Close quick-buy drawer and cart sidebar, release Radix focus traps,
+      // then wait for all close animations before GoKwik mounts.
+      closeQuickBuy();
+      try { window.dispatchEvent(new CustomEvent("cart:close")); } catch { }
       releaseFocusForCheckout();
+      await new Promise((r) => setTimeout(r, 350));
+
       if (GOKWIK_ENABLED && GOKWIK_MID && typeof window.triggerGokwikCheckout === "function") {
         try {
           window.triggerGokwikCheckout(cartId);
@@ -171,7 +177,7 @@ export default function QuickBuyDrawer() {
       }
       window.open("/cart", "_blank", "noopener,noreferrer");
     },
-    []
+    [closeQuickBuy]
   );
 
   // Reset image index when product changes
@@ -288,10 +294,10 @@ export default function QuickBuyDrawer() {
         window.dispatchEvent(new CustomEvent("cart:updated", { detail: { totalQuantity: total } }));
       }
 
-      window.dispatchEvent(new CustomEvent("cart:item-added"));
+      // { openCart: false } — cart sidebar must NOT open; GoKwik opens instead
+      window.dispatchEvent(new CustomEvent("cart:item-added", { detail: { openCart: false } }));
 
       await triggerGokwikOrFallback(cartId, checkoutUrl);
-      closeQuickBuy();
     } catch (e) {
       console.error(e);
       alert("Could not proceed to checkout");

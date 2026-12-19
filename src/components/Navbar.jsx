@@ -240,18 +240,23 @@ export default function Navbar() {
       else refreshCartQty();
     };
     const onCartOpen = () => setCartOpen(true);
+    const onCartClose = () => setCartOpen(false);
 
     window.addEventListener("cart:updated", onCartUpdated);
     window.addEventListener("cart:open", onCartOpen);
+    window.addEventListener("cart:close", onCartClose);
     return () => {
       window.removeEventListener("cart:updated", onCartUpdated);
       window.removeEventListener("cart:open", onCartOpen);
+      window.removeEventListener("cart:close", onCartClose);
     };
   }, [refreshCartQty]);
 
-  // Auto-open cart sidebar when item is added
+  // Auto-open cart sidebar when item is added.
+  // Buy Now paths set { openCart: false } to suppress opening — GoKwik handles checkout directly.
   useEffect(() => {
-    const onCartItemAdded = () => {
+    const onCartItemAdded = (e) => {
+      if (e?.detail?.openCart === false) return;
       setCartOpen(true);
     };
     window.addEventListener("cart:item-added", onCartItemAdded);
