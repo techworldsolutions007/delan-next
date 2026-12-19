@@ -15,6 +15,8 @@ import {
   emitWishlistEvent,
   WISHLIST_STORAGE_KEY,
 } from "@/lib/wishlistStore";
+import { useCurrency } from '@/components/currency/CurrencyProvider';
+import { convertFromInr, formatPrice as fmtCurrencyPrice } from '@/lib/currency';
 
 const GET_WISHLIST_PRODUCTS = /* GraphQL */ `
   query GetWishlistProducts($ids: [ID!]!) {
@@ -56,6 +58,12 @@ function formatMoney(amount, currencyCode = "INR") {
 
 export default function WishlistSidebar({ open, onOpenChange }) {
   const router = useRouter();
+  const { currency, rates } = useCurrency();
+  const displayPrice = useCallback((amount) => {
+    const n = Number.parseFloat(amount ?? 0);
+    if (!Number.isFinite(n)) return null;
+    return fmtCurrencyPrice(convertFromInr(n, currency, rates), currency);
+  }, [currency, rates]);
   const [wishlistIds, setWishlistIds] = useState(() => readWishlistIds());
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -210,7 +218,7 @@ export default function WishlistSidebar({ open, onOpenChange }) {
           {products.map((product) => {
             const image = product?.featuredImage;
             const price = product?.priceRange?.minVariantPrice;
-            const formatted = formatMoney(price?.amount, price?.currencyCode);
+            const formatted = displayPrice(price?.amount);
 
             return (
               <div

@@ -18,6 +18,8 @@ import ProductImageModal from "./ProductImageModal";
 import WhyLoveDescriptionCard from "./WhyLoveDescriptionCard";
 import WhyLoveAndDetails from "./WhyLoveAndDetails";
 import { releaseFocusForCheckout } from "@/lib/checkout-helpers";
+import { useCurrency } from '@/components/currency/CurrencyProvider';
+import { convertFromInr, formatPrice as fmtCurrencyPrice } from '@/lib/currency';
 const Cod = "/icons/cod.png";
 const Return = "/icons/exchange.png";
 const Secure = "/icons/secure.png";
@@ -282,6 +284,12 @@ function writeWishlist(ids = []) { writeWishlistIds(ids); }
 export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaChange, onReviewStateChange, onProductLoaded }) {
   const { handle: handleFromRoute } = useParams();
   const handle = handleProp ?? handleFromRoute;
+  const { currency, rates } = useCurrency();
+  const displayPrice = useCallback((amount) => {
+    const n = Number.parseFloat(amount ?? 0);
+    if (!Number.isFinite(n)) return fmtCurrencyPrice(0, currency);
+    return fmtCurrencyPrice(convertFromInr(n, currency, rates), currency);
+  }, [currency, rates]);
 
   // responsive (<= 1023px = mobile+tablet)
   const [isSmallViewport, setIsSmallViewport] = useState(() =>
@@ -1015,7 +1023,7 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
     if (typeof onCtaChange === "function") {
       onCtaChange({
         title: seo.plainTitleForUI || "",
-        priceLabel: formatMoney(price),
+        priceLabel: displayPrice(price),
         imageUrl: popupThumb || "",
         inStock: canAttemptAdd,
         adding,
@@ -1489,11 +1497,11 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 montserrat-500">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl sm:text-[28px] lg:text-[30px] font-semibold" style={{ color: BRAND }}>
-                    {formatMoney(price)}
+                    {displayPrice(price)}
                   </span>
                   {compareAt && (
                     <span className="text-sm text-muted-foreground line-through">
-                      {formatMoney(compareAt)}
+                      {displayPrice(compareAt)}
                     </span>
                   )}
                 </div>

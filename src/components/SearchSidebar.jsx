@@ -6,6 +6,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Separator } from "@/components/ui/separator";
 import { Search, X, Clock, TrendingUp, Trash2, ArrowRight, RotateCw, AlertTriangle, ChevronRight } from "lucide-react";
 import { shopify } from "@/lib/shopify";
+import { useCurrency } from '@/components/currency/CurrencyProvider';
+import { convertFromInr, formatPrice as fmtCurrencyPrice } from '@/lib/currency';
 
 /* ---------------- storage & constants ---------------- */
 const RECENT_KEY = "delanRecentSearches";
@@ -91,6 +93,13 @@ function useDebouncedCallback(cb, delay) {
 /* ---------------- component ---------------- */
 export default function SearchSidebar({ open, onOpenChange }) {
   const router = useRouter();
+  const { currency, rates } = useCurrency();
+  const displayPrice = useCallback((amount) => {
+    if (!amount) return null;
+    const n = Number.parseFloat(amount);
+    if (!Number.isFinite(n)) return null;
+    return fmtCurrencyPrice(convertFromInr(n, currency, rates), currency);
+  }, [currency, rates]);
   const [q, setQ] = useState("");
   const [recents, setRecents] = useState(() => loadRecents());
   const inputRef = useRef(null);
@@ -496,7 +505,7 @@ export default function SearchSidebar({ open, onOpenChange }) {
                             <div className="px-2.5 py-2.5">
                               <p className="text-[12px] montserrat-500 text-neutral-800 truncate leading-snug group-hover:text-primary transition-colors">{p.title}</p>
                               <p className="text-[11px] montserrat-600 text-primary mt-0.5">
-                                {formatPrice(p.price, p.currency) ?? "—"}
+                                {displayPrice(p.price) ?? "—"}
                               </p>
                             </div>
                           </button>

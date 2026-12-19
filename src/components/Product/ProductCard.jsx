@@ -15,6 +15,8 @@ import {
   emitWishlistEvent,
   WISHLIST_STORAGE_KEY,
 } from "@/lib/wishlistStore";
+import { useCurrency } from '@/components/currency/CurrencyProvider';
+import { convertFromInr, formatPrice as fmtCurrencyPrice } from '@/lib/currency';
 
 const BRAND = "#642c44";
 
@@ -107,9 +109,11 @@ export default function ProductCard({
     [hasAddToCartAction, isAddBusy, onAddToCart, product]
   );
 
-  const formatPrice = (amount) => {
-    const num = Number.parseFloat(amount ?? 0);
-    return Number.isFinite(num) ? `Rs. ${num.toFixed(0)}` : "Rs. 0";
+  const { currency, rates } = useCurrency();
+  const displayPrice = (amount) => {
+    const n = Number.parseFloat(amount ?? 0);
+    if (!Number.isFinite(n)) return fmtCurrencyPrice(0, currency);
+    return fmtCurrencyPrice(convertFromInr(n, currency, rates), currency);
   };
 
   const desktopCtaLabel = !product?.available
@@ -236,11 +240,11 @@ export default function ProductCard({
                 className="text-[12px] leading-snug md:text-[13px] montserrat-600 tracking-[0.05em] sm:tracking-[0.15em] uppercase"
                 style={{ color: BRAND }}
               >
-                {formatPrice(product.price)}
+                {displayPrice(product.price)}
               </p>
               {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) && (
                 <p className="text-[11px] md:text-[12px] text-neutral-400 line-through montserrat-500">
-                  {formatPrice(product.compareAtPrice)}
+                  {displayPrice(product.compareAtPrice)}
                 </p>
               )}
             </div>

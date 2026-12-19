@@ -13,6 +13,8 @@ import { useQuickBuy } from "@/context/QuickBuyContext";
 import { CART_CREATE, CART_LINES_ADD } from "@/lib/queries";
 import { trackAddToCart } from "@/lib/analytics";
 import { releaseFocusForCheckout } from "@/lib/checkout-helpers";
+import { useCurrency } from '@/components/currency/CurrencyProvider';
+import { convertFromInr, formatPrice as fmtCurrencyPrice } from '@/lib/currency';
 import { isPreorder } from "@/lib/preorder";
 import SizeChartSlider from "./SizeChartSlider";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -86,6 +88,12 @@ const GET_PRODUCT_QUICK_BUY = /* GraphQL */ `
 
 export default function QuickBuyDrawer() {
   const { isOpen, product, closeQuickBuy } = useQuickBuy();
+  const { currency, rates } = useCurrency();
+  const displayPrice = useCallback((amount) => {
+    const n = Number.parseFloat(amount ?? 0);
+    if (!Number.isFinite(n)) return fmtCurrencyPrice(0, currency);
+    return fmtCurrencyPrice(convertFromInr(n, currency, rates), currency);
+  }, [currency, rates]);
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(false);
   const [selectedOptions, setSelectedOptions] = useState({});
@@ -444,7 +452,7 @@ export default function QuickBuyDrawer() {
           {product.title}
         </h2>
         <p className="montserrat-600 text-lg tracking-[0.05em] mb-4" style={{ color: BRAND }}>
-          Rs. {Number(product.price).toFixed(0)}
+          {displayPrice(product.price)}
         </p>
         {optionsAndActions}
       </div>
@@ -482,7 +490,7 @@ export default function QuickBuyDrawer() {
             {product.title}
           </h2>
           <p className="montserrat-600 text-xl tracking-[0.05em] mb-5" style={{ color: BRAND }}>
-            Rs. {Number(product.price).toFixed(0)}
+            {displayPrice(product.price)}
           </p>
           {optionsAndActions}
         </div>

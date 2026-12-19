@@ -8,7 +8,6 @@ import { FaInstagram, FaFacebook, FaPinterest, FaYoutube } from 'react-icons/fa'
 import FooterHero from './FooterHero';
 import { shopify } from '@/lib/shopify';
 import { NEWSLETTER_SIGNUP } from '@/lib/queries';
-import { CurrencySwitcher } from '@/components/currency/CurrencySwitcher';
 
 export default function Footer() {
   const [email, setEmail]     = useState('');
@@ -169,10 +168,7 @@ export default function Footer() {
       <div className="border-t border-[#642c44]/20">
         <div className="max-w-7xl mx-auto px-6 py-4 text-sm montserrat-500 flex flex-col items-center gap-2 md:flex-row md:justify-between">
           <span>&copy; {new Date().getFullYear()} <span className="font-semibold tracking-[0.025em]">Delan</span>. All Rights Reserved.</span>
-          <div className="flex items-center gap-4">
-            <CurrencySwitcher />
-            <p>Delan by <span className="font-semibold hover:underline tracking-[0.025em]">StylishIcon</span>.</p>
-          </div>
+          <p>Delan by <span className="font-semibold hover:underline tracking-[0.025em]">StylishIcon</span>.</p>
         </div>
       </div>
 
