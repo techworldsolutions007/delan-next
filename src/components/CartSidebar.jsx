@@ -756,14 +756,16 @@ export default function CartSidebar({ open, onOpenChange }) {
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-[13px] font-medium text-neutral-900 line-clamp-2 leading-snug">{title}</p>
                             <div className="shrink-0 flex flex-col items-end ml-1">
-                              {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
-                                <span className="text-[11px] text-neutral-400 line-through tabular-nums leading-tight">
-                                  {displayPrice(Number(v.compareAtPrice.amount) * l.quantity)}
+                              <div className="flex items-center gap-1.5">
+                                {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
+                                  <span className="text-[11px] text-neutral-400 line-through tabular-nums leading-tight">
+                                    {displayPrice(Number(v.compareAtPrice.amount) * l.quantity)}
+                                  </span>
+                                )}
+                                <span className="text-[13px] font-semibold tabular-nums text-neutral-900">
+                                  {displayPrice(lineTotal?.amount)}
                                 </span>
-                              )}
-                              <span className="text-[13px] font-semibold tabular-nums text-neutral-900">
-                                {displayPrice(lineTotal?.amount)}
-                              </span>
+                              </div>
                             </div>
                           </div>
 
@@ -771,16 +773,16 @@ export default function CartSidebar({ open, onOpenChange }) {
                             <p className="text-[10px] text-neutral-400 mt-0.5 uppercase tracking-widest">{variant}</p>
                           ) : null}
 
-                          {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
-                            <div className="mt-1.5 flex items-center gap-1.5">
-                              <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary uppercase tracking-wide">
-                                Flat 20% Off
-                              </span>
+                          <div className="mt-1.5 flex items-center gap-1.5">
+                            <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary uppercase tracking-wide">
+                              Flat 20% Off
+                            </span>
+                            {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
                               <span className="text-[10px] font-medium text-primary/80">
                                 You save {displayPrice((Number(v.compareAtPrice.amount) - Number(v.price.amount)) * l.quantity)}
                               </span>
-                            </div>
-                          )}
+                            )}
+                          </div>
 
                           {/* Qty controls + remove */}
                           <div className="mt-auto pt-2.5 flex items-center justify-between">
@@ -957,24 +959,48 @@ export default function CartSidebar({ open, onOpenChange }) {
                 }
                 return sum;
               }, 0);
-              if (totalSaved <= 0) return null;
+              const originalSubtotal = totalSaved > 0 ? Number(subtotal?.amount ?? 0) + totalSaved : 0;
               return (
-                <div className="mb-3 rounded-[10px] bg-primary/8 border border-primary/15 px-3 py-2.5 flex items-center justify-between">
-                  <div>
-                    <p className="montserrat-600 text-[10px] text-primary uppercase tracking-[0.07em]">End Of Season Sale · Flat 20% Off</p>
-                    <p className="montserrat-500 text-[11px] text-primary/75 mt-0.5">You're saving {displayPrice(totalSaved)}</p>
+                <>
+                  {/* EOSS promo banner */}
+                  <div className="mb-3 rounded-[10px] bg-amber-50 border border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
+                    <span className="montserrat-600 text-[10px] text-amber-800 uppercase tracking-[0.06em] leading-tight">
+                      End Of Season Sale · Flat 20% Off
+                    </span>
+                    <span className="shrink-0 montserrat-700 text-[9px] text-white bg-primary rounded-[6px] px-2 py-0.5 tracking-[0.05em] uppercase">
+                      Applied
+                    </span>
                   </div>
-                  <span className="montserrat-700 text-[13px] font-bold text-primary">-{displayPrice(totalSaved)}</span>
-                </div>
+
+                  {/* Subtotal with optional slash */}
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[13px] text-neutral-500">Subtotal</span>
+                    <div className="flex items-center gap-1.5">
+                      {totalSaved > 0 && (
+                        <span className="text-[12px] text-neutral-400 line-through tabular-nums">
+                          {displayPrice(originalSubtotal)}
+                        </span>
+                      )}
+                      <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
+                        {displayPrice(subtotal?.amount)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* You save row */}
+                  {totalSaved > 0 ? (
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-[12px] font-medium text-green-600">You save</span>
+                      <span className="text-[12px] font-semibold tabular-nums text-green-600">
+                        {displayPrice(totalSaved)} (20% off)
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="mb-4" />
+                  )}
+                </>
               );
             })()}
-
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-[13px] text-neutral-500">Subtotal</span>
-              <span className="text-[15px] font-semibold tabular-nums text-neutral-900">
-                {displayPrice(subtotal?.amount)}
-              </span>
-            </div>
 
             <button
               id="checkoutButton"
