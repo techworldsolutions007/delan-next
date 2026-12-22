@@ -180,6 +180,21 @@ function fmt(amount, code) {
     return `${code || "₹"} ${a.toFixed(code === "INR" ? 0 : 2)}`;
   }
 }
+const EOSS_DISCOUNT = 0.20;
+function getLineSavings(line) {
+  const v = line?.merchandise;
+  const price = Number(v?.price?.amount ?? 0);
+  const qty = Number(line?.quantity ?? 0);
+  if (!(price > 0) || !(qty > 0)) {
+    return { original: 0, saved: 0, perUnitOriginal: 0 };
+  }
+  const compareRaw = Number(v?.compareAtPrice?.amount ?? 0);
+  const perUnitOriginal = compareRaw > price ? compareRaw : price / (1 - EOSS_DISCOUNT);
+  const original = perUnitOriginal * qty;
+  const saved = (perUnitOriginal - price) * qty;
+  return { original, saved, perUnitOriginal };
+}
+
 function rebuildCartFromEdges(cart, edges) {
   const lines = edges.map(e => e.node);
   const totalQuantity = lines.reduce((s, l) => s + (l.quantity || 0), 0);
@@ -729,6 +744,7 @@ export default function CartSidebar({ open, onOpenChange }) {
                   const title = v?.product?.title || "Untitled";
                   const variant = v?.title && v.title !== "Default Title" ? v.title : "";
                   const lineTotal = l?.cost?.subtotalAmount;
+                  const { original: lineOriginal, saved: lineSaved } = getLineSavings(l);
                   const isRemoving = !!removing[l.id];
                   return (
                     <li
@@ -759,9 +775,9 @@ export default function CartSidebar({ open, onOpenChange }) {
                               <span className="text-[13px] font-semibold tabular-nums text-neutral-900 leading-tight">
                                 {displayPrice(lineTotal?.amount)}
                               </span>
-                              {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
+                              {lineSaved > 0 && (
                                 <span className="text-[11px] text-neutral-400 line-through tabular-nums leading-tight mt-0.5">
-                                  {displayPrice(Number(v.compareAtPrice.amount) * l.quantity)}
+                                  {displayPrice(lineOriginal)}
                                 </span>
                               )}
                             </div>
@@ -775,9 +791,9 @@ export default function CartSidebar({ open, onOpenChange }) {
                             <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary uppercase tracking-wide">
                               Flat 20% Off
                             </span>
-                            {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
+                            {lineSaved > 0 && (
                               <span className="text-[10px] font-medium text-primary/80">
-                                You save {displayPrice((Number(v.compareAtPrice.amount) - Number(v.price.amount)) * l.quantity)}
+                                You save {displayPrice(lineSaved)}
                               </span>
                             )}
                           </div>
@@ -950,13 +966,7 @@ export default function CartSidebar({ open, onOpenChange }) {
             style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}
           >
             {(() => {
-              const totalSaved = lines.reduce((sum, l) => {
-                const v = l.merchandise;
-                if (v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0)) {
-                  return sum + (Number(v.compareAtPrice.amount) - Number(v.price.amount)) * l.quantity;
-                }
-                return sum;
-              }, 0);
+              const totalSaved = lines.reduce((sum, l) => sum + getLineSavings(l).saved, 0);
               const originalSubtotal = totalSaved > 0 ? Number(subtotal?.amount ?? 0) + totalSaved : 0;
               return (
                 <>
