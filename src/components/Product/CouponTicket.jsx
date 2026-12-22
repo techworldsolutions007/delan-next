@@ -50,11 +50,11 @@ export default function CouponTicket({ title, subtitle, coupon = {}, onCopy, cop
         aria-label={titleText}
       >
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[13px] font-medium leading-snug tracking-[0.025em]" style={{ color: BRAND }}>
+          <p className="montserrat-600 line-clamp-2 text-[13px] leading-snug tracking-[0.03em]" style={{ color: BRAND }}>
             {titleText}
           </p>
           {subtitleText ? (
-            <p className="mt-0.5 truncate text-[11px] leading-snug tracking-[0.25em]" style={{ color: "rgba(100, 44, 68, 0.72)" }}>
+            <p className="montserrat-500 mt-0.5 truncate text-[11px] leading-snug tracking-[0.03em]" style={{ color: "rgba(100, 44, 68, 0.72)" }}>
               {subtitleText}
             </p>
           ) : null}
