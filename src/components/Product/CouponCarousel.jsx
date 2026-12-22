@@ -3,7 +3,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import CouponTicket from "./CouponTicket";
 
 export const DEFAULT_COUPONS = [
-  { code: null, text: "End Of Season Sale · Flat 20% Off Sitewide", subtext: "No code needed · Prices already reduced" },
+  { code: null, text: "End Of Season Sale · Flat 20% Off Sitewide" },
 ];
 
 export default function CouponCarousel({ coupons = DEFAULT_COUPONS }) {
