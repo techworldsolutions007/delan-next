@@ -62,6 +62,7 @@ const GET_PRODUCT_MINI_BY_ID = /* GraphQL */ `
               id
               availableForSale
               price { amount currencyCode }
+              compareAtPrice { amount currencyCode }
             }
           }
         }
@@ -344,10 +345,11 @@ export default function SuggestionSection({
         altText: img1?.altText || node?.title || "Product image",
         secondImageUrl: img2?.url && img2?.url !== img1?.url ? img2.url : null,
         secondAltText: img2?.altText || img1?.altText || node?.title || "Product image",
-        ratingValue: 0, // wire your metafield if present
+        ratingValue: 0,
         variantId: chosenVariant?.id ?? null,
         price: priceAmount,
         currency: currencyCode,
+        compareAtPrice: chosenVariant?.compareAtPrice?.amount ?? null,
         available: anyAvailableFromEdges || productLevelAvailable || false,
         variantCount: vEdges.length,
         _needsHydration:
@@ -416,6 +418,7 @@ export default function SuggestionSection({
               variantId: chosenVariant?.id ?? p.variantId,
               price: priceAmount,
               currency: currencyCode,
+              compareAtPrice: chosenVariant?.compareAtPrice?.amount ?? p.compareAtPrice ?? null,
               available: !!anyAvailable,
               variantCount: vEdges.length,
               collections: node?.collections,

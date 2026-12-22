@@ -58,6 +58,7 @@ export const GET_PRODUCT_CARD_BY_HANDLE = /* GraphQL */ `
             id
             availableForSale
             price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
           }
         }
       }
@@ -320,13 +321,12 @@ export default function RecentlyViewed() {
         handle: node.handle,
         price: priceAmount,
         currency: currencyCode,
+        compareAtPrice: chosenVariant?.compareAtPrice?.amount ?? null,
         imageUrl: img1Url,
         altText: img1?.altText || node.title,
         secondImageUrl: img2Url,
         secondAltText: img2?.altText || img1?.altText || node.title,
-        // rating is optional; default to 0 (you can wire a metafield later)
         ratingValue: 0,
-        // IMPORTANT: use a variant that is actually available if possible
         variantId: chosenVariant?.id ?? null,
         available: anyAvailable,
         variantCount: node.variants?.edges?.length ?? 0,

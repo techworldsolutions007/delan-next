@@ -33,6 +33,7 @@ const CART_QUERY = /* GraphQL */ `
                 availableForSale
                 quantityAvailable
                 price { amount currencyCode }
+                compareAtPrice { amount currencyCode }
                 image { url altText }
                 product {
                   id title handle
@@ -46,6 +47,12 @@ const CART_QUERY = /* GraphQL */ `
                           id title handle
                           featuredImage { url altText }
                           priceRange { minVariantPrice { amount currencyCode } }
+                          variants(first: 1) {
+                            nodes {
+                              price { amount currencyCode }
+                              compareAtPrice { amount currencyCode }
+                            }
+                          }
                         }
                       }
                     }
@@ -738,7 +745,7 @@ export default function CartSidebar({ open, onOpenChange }) {
                           aria-label={title}
                         >
                           {img ? (
-                            <Image src={img} alt={alt} width={72} height={96} sizes="72px" quality={60} className="object-cover w-full h-full" />
+                            <Image src={img} alt={alt} width={72} height={96} sizes="72px" quality={25} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                           ) : (
                             <div className="w-full h-full bg-neutral-100" />
                           )}
@@ -748,9 +755,16 @@ export default function CartSidebar({ open, onOpenChange }) {
                         <div className="flex-1 min-w-0 flex flex-col">
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-[13px] font-medium text-neutral-900 line-clamp-2 leading-snug">{title}</p>
-                            <span className="shrink-0 text-[13px] font-semibold tabular-nums text-neutral-900 ml-1">
-                              {displayPrice(lineTotal?.amount)}
-                            </span>
+                            <div className="shrink-0 flex flex-col items-end ml-1">
+                              {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
+                                <span className="text-[11px] text-neutral-400 line-through tabular-nums leading-tight">
+                                  {displayPrice(Number(v.compareAtPrice.amount) * l.quantity)}
+                                </span>
+                              )}
+                              <span className="text-[13px] font-semibold tabular-nums text-neutral-900">
+                                {displayPrice(lineTotal?.amount)}
+                              </span>
+                            </div>
                           </div>
 
                           {variant ? (
@@ -809,7 +823,8 @@ export default function CartSidebar({ open, onOpenChange }) {
                       {completeTheLook.map((p) => {
                         const img = p?.featuredImage?.url;
                         const alt = p?.featuredImage?.altText || p?.title || "Product";
-                        const price = p?.priceRange?.minVariantPrice;
+                        const price = p?.variants?.nodes?.[0]?.price ?? p?.priceRange?.minVariantPrice;
+                        const compare = p?.variants?.nodes?.[0]?.compareAtPrice;
                         return (
                           <li key={p.id} className="py-3 first:pt-0">
                             <div className="flex items-center gap-3">
@@ -820,7 +835,7 @@ export default function CartSidebar({ open, onOpenChange }) {
                                 aria-label={p.title}
                               >
                                 {img ? (
-                                  <Image src={img} alt={alt} width={60} height={60} className="object-cover w-full h-full" />
+                                  <Image src={img} alt={alt} width={60} height={60} sizes="60px" quality={20} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                                 ) : (
                                   <div className="w-full h-full bg-neutral-100" />
                                 )}
@@ -828,9 +843,16 @@ export default function CartSidebar({ open, onOpenChange }) {
                               <div className="min-w-0 flex-1">
                                 <p className="text-[12px] font-medium text-neutral-800 line-clamp-2 leading-snug">{p.title}</p>
                                 {price?.amount && (
-                                  <span className="mt-0.5 block text-[12px] font-semibold tabular-nums text-neutral-900">
-                                    {displayPrice(price.amount)}
-                                  </span>
+                                  <div className="mt-0.5 flex items-center gap-1.5">
+                                    <span className="text-[12px] font-semibold tabular-nums text-neutral-900">
+                                      {displayPrice(price.amount)}
+                                    </span>
+                                    {compare?.amount && Number(compare.amount) > Number(price.amount) ? (
+                                      <span className="text-[10px] text-neutral-400 line-through tabular-nums">
+                                        {displayPrice(compare.amount)}
+                                      </span>
+                                    ) : null}
+                                  </div>
                                 )}
                               </div>
                               <Link

@@ -342,6 +342,7 @@ export default function TopProducts({
         handle: node.handle,
         price: node.priceRange?.minVariantPrice?.amount,
         currency: node.priceRange?.minVariantPrice?.currencyCode,
+        compareAtPrice: firstAvailable?.compareAtPrice?.amount ?? vars[0]?.node?.compareAtPrice?.amount ?? null,
         imageUrl: img1Url,
         altText: img?.altText || node.title,
         secondImageUrl: img2Url,

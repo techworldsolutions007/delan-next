@@ -270,6 +270,7 @@ export default function TheCurrentEdit() {
                     available: vars.some(v => v.availableForSale),
                     price,
                     currency: firstAvailable?.price?.currencyCode,
+                    compareAtPrice: firstAvailable?.compareAtPrice?.amount ?? null,
                     variantCount: vars.length,
                 };
             })

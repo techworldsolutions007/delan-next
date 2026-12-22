@@ -488,6 +488,16 @@ export const GET_PRODUCT_RECOMMENDATIONS = /* GraphQL */ `
           }
         }
       }
+      variants(first: 1) {
+        edges {
+          node {
+            id
+            availableForSale
+            price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
+          }
+        }
+      }
       collections(first: 5) { edges { node { handle title } } }
     }
   }
@@ -520,6 +530,7 @@ export const GET_PRODUCT_CARD_BY_HANDLE = /* GraphQL */ `
             available
             quantityAvailable
             price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
           }
         }
       }

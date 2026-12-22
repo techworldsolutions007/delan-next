@@ -233,6 +233,9 @@ export default function WishlistSidebar({ open, onOpenChange }) {
                       alt={image.altText || product.title}
                       fill
                       sizes="(max-width: 520px) 44vw, 230px"
+                      quality={30}
+                      loading="lazy"
+                      decoding="async"
                       className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   ) : (

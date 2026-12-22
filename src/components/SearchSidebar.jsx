@@ -38,7 +38,7 @@ const SEARCH_QUERY = /* GraphQL */ `
           handle
           priceRange { minVariantPrice { amount currencyCode } }
           images(first: 1) { edges { node { url altText } } }
-          variants(first: 1) { edges { node { availableForSale } } }
+          variants(first: 1) { edges { node { availableForSale price { amount currencyCode } compareAtPrice { amount currencyCode } } } }
         }
       }
     }
@@ -125,15 +125,17 @@ export default function SearchSidebar({ open, onOpenChange }) {
 
       const prods = prodEdges.map(({ node }) => {
         const img = node?.images?.edges?.[0]?.node;
+        const v0 = node?.variants?.edges?.[0]?.node;
         return {
           id: node.id,
           title: node.title,
           handle: node.handle,
-          price: node?.priceRange?.minVariantPrice?.amount ?? null,
-          currency: node?.priceRange?.minVariantPrice?.currencyCode ?? null,
+          price: v0?.price?.amount ?? node?.priceRange?.minVariantPrice?.amount ?? null,
+          currency: v0?.price?.currencyCode ?? node?.priceRange?.minVariantPrice?.currencyCode ?? null,
+          compareAtPrice: v0?.compareAtPrice?.amount ?? null,
           image: img?.url ?? null,
           alt: img?.altText ?? node.title,
-          available: node?.variants?.edges?.[0]?.node?.availableForSale ?? true,
+          available: v0?.availableForSale ?? true,
         };
       });
 
@@ -489,6 +491,10 @@ export default function SearchSidebar({ open, onOpenChange }) {
                                   src={p.image}
                                   alt={p.alt || p.title}
                                   fill
+                                  sizes="(max-width: 520px) 40vw, 160px"
+                                  quality={30}
+                                  loading="lazy"
+                                  decoding="async"
                                   className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
                                 />
                               ) : (
@@ -504,9 +510,16 @@ export default function SearchSidebar({ open, onOpenChange }) {
                             </div>
                             <div className="px-2.5 py-2.5">
                               <p className="text-[12px] montserrat-500 text-neutral-800 truncate leading-snug group-hover:text-primary transition-colors">{p.title}</p>
-                              <p className="text-[11px] montserrat-600 text-primary mt-0.5">
-                                {displayPrice(p.price) ?? "—"}
-                              </p>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <p className="text-[11px] montserrat-600 text-primary">
+                                  {displayPrice(p.price) ?? "—"}
+                                </p>
+                                {p.compareAtPrice && Number(p.compareAtPrice) > Number(p.price ?? 0) ? (
+                                  <p className="text-[10px] montserrat-500 text-neutral-400 line-through">
+                                    {displayPrice(p.compareAtPrice)}
+                                  </p>
+                                ) : null}
+                              </div>
                             </div>
                           </button>
                         ))}
