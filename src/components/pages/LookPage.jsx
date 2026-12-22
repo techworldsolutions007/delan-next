@@ -76,6 +76,9 @@ function ProductSetRow({ product, selectedVariantId, onSelect }) {
     product.priceRange?.minVariantPrice?.amount,
     product.priceRange?.minVariantPrice?.currencyCode
   );
+  const compareStr = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.priceRange?.minVariantPrice?.amount ?? 0)
+    ? formatLookPrice(product.compareAtPrice, product.priceRange?.minVariantPrice?.currencyCode)
+    : null;
 
   return (
     <div className="flex gap-4 items-start py-4 border-b border-black/10">
@@ -95,7 +98,10 @@ function ProductSetRow({ product, selectedVariantId, onSelect }) {
             {product.title}
           </p>
         </Link>
-        <p className="montserrat-600 text-xs mt-1 tracking-[0.08em]">{priceStr}</p>
+        <div className="flex items-center gap-1.5 mt-1">
+          <p className="montserrat-600 text-xs tracking-[0.08em]">{priceStr}</p>
+          {compareStr && <p className="montserrat-500 text-[10px] text-neutral-400 line-through">{compareStr}</p>}
+        </div>
 
         {/* Size buttons */}
         {sizeOption && (

@@ -3,6 +3,7 @@ import React from 'react';
 import ProductCard from './ProductCard';
 
 function normalise(p) {
+  const v0 = p.variants?.edges?.[0]?.node;
   return {
     id: p.id,
     handle: p.handle,
@@ -10,8 +11,9 @@ function normalise(p) {
     imageUrl: p.featuredImage?.url ?? '',
     altText: p.featuredImage?.altText || p.title,
     secondImageUrl: null,
-    price: p.priceRange?.minVariantPrice?.amount ?? '0',
-    currency: p.priceRange?.minVariantPrice?.currencyCode ?? 'INR',
+    price: v0?.price?.amount ?? p.priceRange?.minVariantPrice?.amount ?? '0',
+    currency: v0?.price?.currencyCode ?? p.priceRange?.minVariantPrice?.currencyCode ?? 'INR',
+    compareAtPrice: v0?.compareAtPrice?.amount ?? null,
     available: true,
     variantCount: 1,
   };

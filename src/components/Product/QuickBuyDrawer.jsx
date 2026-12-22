@@ -69,6 +69,7 @@ const GET_PRODUCT_QUICK_BUY = /* GraphQL */ `
             title
             availableForSale
             price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
             selectedOptions { name value }
           }
         }
@@ -457,9 +458,16 @@ export default function QuickBuyDrawer() {
         >
           {product.title}
         </h2>
-        <p className="montserrat-600 text-lg tracking-[0.05em] mb-4" style={{ color: BRAND }}>
-          {displayPrice(product.price)}
-        </p>
+        <div className="flex items-center gap-2 mb-4">
+          <p className="montserrat-600 text-lg tracking-[0.05em]" style={{ color: BRAND }}>
+            {displayPrice(selectedVariant?.price?.amount ?? product.price)}
+          </p>
+          {selectedVariant?.compareAtPrice?.amount && Number(selectedVariant.compareAtPrice.amount) > Number(selectedVariant?.price?.amount ?? product.price ?? 0) && (
+            <p className="montserrat-500 text-sm text-neutral-400 line-through">
+              {displayPrice(selectedVariant.compareAtPrice.amount)}
+            </p>
+          )}
+        </div>
         {optionsAndActions}
       </div>
     </>
@@ -495,9 +503,16 @@ export default function QuickBuyDrawer() {
           >
             {product.title}
           </h2>
-          <p className="montserrat-600 text-xl tracking-[0.05em] mb-5" style={{ color: BRAND }}>
-            {displayPrice(product.price)}
-          </p>
+          <div className="flex items-center gap-2 mb-5">
+            <p className="montserrat-600 text-xl tracking-[0.05em]" style={{ color: BRAND }}>
+              {displayPrice(selectedVariant?.price?.amount ?? product.price)}
+            </p>
+            {selectedVariant?.compareAtPrice?.amount && Number(selectedVariant.compareAtPrice.amount) > Number(selectedVariant?.price?.amount ?? product.price ?? 0) && (
+              <p className="montserrat-500 text-base text-neutral-400 line-through">
+                {displayPrice(selectedVariant.compareAtPrice.amount)}
+              </p>
+            )}
+          </div>
           {optionsAndActions}
         </div>
       </div>

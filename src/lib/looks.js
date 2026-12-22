@@ -26,6 +26,7 @@ const LOOK_PRODUCT_FIELDS_FRAGMENT = /* GraphQL */ `
           availableForSale
           selectedOptions { name value }
           price { amount currencyCode }
+          compareAtPrice { amount currencyCode }
         }
       }
     }
@@ -172,6 +173,7 @@ export const COLLECTION_LOOKS_SELECTION = /* GraphQL */ `
                             availableForSale
                             selectedOptions { name value }
                             price { amount currencyCode }
+                            compareAtPrice { amount currencyCode }
                           }
                         }
                       }
@@ -196,6 +198,7 @@ function normalizeProduct(node) {
   const imageAlt = packshotImg?.altText || node.featuredImage?.altText || node.title || '';
   const variants = (node.variants?.edges ?? []).map((e) => e.node);
   const available = node.availableForSale ?? variants.some((v) => v.availableForSale);
+  const compareAtPrice = variants[0]?.compareAtPrice?.amount ?? null;
   return {
     id: node.id,
     handle: node.handle,
@@ -205,6 +208,7 @@ function normalizeProduct(node) {
     imageUrl,
     imageAlt,
     priceRange: node.priceRange,
+    compareAtPrice,
     options: node.options ?? [],
     variants,
   };

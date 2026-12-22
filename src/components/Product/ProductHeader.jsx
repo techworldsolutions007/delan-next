@@ -613,6 +613,14 @@ export default function ProductHeader({ handle: handleProp, onAddToCart, onCtaCh
                       handle
                       featuredImage { url altText }
                       priceRange { minVariantPrice { amount currencyCode } }
+                      variants(first: 1) {
+                        edges {
+                          node {
+                            price { amount currencyCode }
+                            compareAtPrice { amount currencyCode }
+                          }
+                        }
+                      }
                     }
                   }
                 }

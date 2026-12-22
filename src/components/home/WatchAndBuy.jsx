@@ -25,6 +25,14 @@ const GET_COLLECTION_REELS = /* GraphQL */ `
                 currencyCode
               }
             }
+            variants(first: 1) {
+              edges {
+                node {
+                  price { amount currencyCode }
+                  compareAtPrice { amount currencyCode }
+                }
+              }
+            }
             media(first: 10) {
               edges {
                 node {
@@ -316,9 +324,16 @@ function VideoProductCard({ item, isTouch, prefersReducedMotion, onLinkClick }) 
             {item.productName}
           </h3>
           {item.price && (
-            <p className="text-[12px] leading-snug md:text-[13px] montserrat-600 tracking-[0.05em] sm:tracking-[0.15em] uppercase text-primary">
-              {item.price}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-[12px] leading-snug md:text-[13px] montserrat-600 tracking-[0.05em] sm:tracking-[0.15em] uppercase text-primary">
+                {item.price}
+              </p>
+              {item.comparePrice && (
+                <p className="text-[11px] md:text-[12px] text-neutral-400 line-through montserrat-500">
+                  {item.comparePrice}
+                </p>
+              )}
+            </div>
           )}
         </Link>
       </div>
@@ -425,7 +440,12 @@ export default function WatchAndBuy({
       if (!src && previewUrl) { type = "image"; src = previewUrl; }
 
       if (type && src) {
-        const priceObj = node.priceRange?.minVariantPrice;
+        const v0 = node.variants?.edges?.[0]?.node;
+        const priceObj = v0?.price ?? node.priceRange?.minVariantPrice;
+        const compareObj = v0?.compareAtPrice;
+        const comparePrice = compareObj?.amount && Number(compareObj.amount) > Number(priceObj?.amount ?? 0)
+          ? formatPrice(compareObj.amount, compareObj.currencyCode)
+          : null;
         items.push({
           id: node.id,
           productName: node.title,
@@ -435,6 +455,7 @@ export default function WatchAndBuy({
           thumbnail: previewUrl,
           alt: previewAlt || node.title,
           price: formatPrice(priceObj?.amount, priceObj?.currencyCode),
+          comparePrice,
         });
       }
     }

@@ -67,6 +67,9 @@ function EditorialProductCard({ product, onQuickAdd, eager }) {
     product.priceRange?.minVariantPrice?.amount,
     product.priceRange?.minVariantPrice?.currencyCode,
   );
+  const compareStr = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.priceRange?.minVariantPrice?.amount ?? 0)
+    ? formatLookPrice(product.compareAtPrice, product.priceRange?.minVariantPrice?.currencyCode)
+    : null;
 
   return (
     <div className="group relative">
@@ -89,7 +92,10 @@ function EditorialProductCard({ product, onQuickAdd, eager }) {
           <p className="montserrat-500 text-xs uppercase tracking-[0.12em] line-clamp-2 flex-1">
             {product.title}
           </p>
-          <p className="montserrat-600 text-xs whitespace-nowrap">{priceStr}</p>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <p className="montserrat-600 text-xs whitespace-nowrap">{priceStr}</p>
+            {compareStr && <p className="montserrat-500 text-[10px] text-neutral-400 line-through whitespace-nowrap">{compareStr}</p>}
+          </div>
         </div>
       </Link>
       <div className="mt-1 flex justify-end lg:hidden">
@@ -104,6 +110,9 @@ function CompactProductCard({ product, onQuickAdd, eager }) {
     product.priceRange?.minVariantPrice?.amount,
     product.priceRange?.minVariantPrice?.currencyCode,
   );
+  const compareStr = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.priceRange?.minVariantPrice?.amount ?? 0)
+    ? formatLookPrice(product.compareAtPrice, product.priceRange?.minVariantPrice?.currencyCode)
+    : null;
 
   return (
     <div className="group">
@@ -120,8 +129,9 @@ function CompactProductCard({ product, onQuickAdd, eager }) {
           />
         </div>
       </Link>
-      <div className="mt-1 flex items-center justify-center gap-2">
+      <div className="mt-1 flex items-center justify-center gap-1.5">
         <p className="montserrat-600 text-[10px] uppercase tracking-[0.10em]">{priceStr}</p>
+        {compareStr && <p className="montserrat-500 text-[9px] text-neutral-400 line-through">{compareStr}</p>}
         <QuickAddButton product={product} onClick={() => onQuickAdd(product)} />
       </div>
     </div>
@@ -133,6 +143,9 @@ function MobileProductCard({ product, onQuickAdd, eager }) {
     product.priceRange?.minVariantPrice?.amount,
     product.priceRange?.minVariantPrice?.currencyCode,
   );
+  const compareStr = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.priceRange?.minVariantPrice?.amount ?? 0)
+    ? formatLookPrice(product.compareAtPrice, product.priceRange?.minVariantPrice?.currencyCode)
+    : null;
 
   return (
     <div>
@@ -152,7 +165,10 @@ function MobileProductCard({ product, onQuickAdd, eager }) {
           <p className="montserrat-500 text-xs uppercase tracking-[0.12em] line-clamp-2 flex-1">
             {product.title}
           </p>
-          <p className="montserrat-600 text-xs whitespace-nowrap">{priceStr}</p>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <p className="montserrat-600 text-xs whitespace-nowrap">{priceStr}</p>
+            {compareStr && <p className="montserrat-500 text-[10px] text-neutral-400 line-through whitespace-nowrap">{compareStr}</p>}
+          </div>
         </div>
       </Link>
       <div className="mt-1 flex justify-end">
