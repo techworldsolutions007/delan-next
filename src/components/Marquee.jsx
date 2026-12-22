@@ -13,7 +13,7 @@ const BRAND = "var(--brand-642, #642c44)";
 const DEFAULT_ITEMS = [
   {
     icon: PercentIcon,
-    text: "10% Off for New Customers",
+    text: "End Of Season Sale · Flat 20% Off Sitewide",
   },
   {
     icon: FreeDeliveryIcon,

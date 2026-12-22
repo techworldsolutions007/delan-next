@@ -5,7 +5,7 @@ import Link from 'next/link';
 const TEXT = 'text-[10px] sm:text-[11px] tracking-[0.025em] font-medium uppercase';
 
 const MSGS = [
-  { label: '♡ New Customer? Get 10% Off · Use Code DELANFAMILY', href: null },
+  { label: '✦ End Of Season Sale · Flat 20% Off Sitewide', href: null },
   { label: 'Free Delivery Above ₹1999', href: null },
   { label: 'Introducing Second Skin', href: '/collections/second-skin' },
 ];

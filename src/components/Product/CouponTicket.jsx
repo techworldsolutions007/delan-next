@@ -8,7 +8,7 @@ const BRAND = "#642c44";
 
 export default function CouponTicket({ title, subtitle, coupon = {}, onCopy, copied: copiedProp }) {
   const {
-    code: rawCode = "NO-CODE",
+    code: rawCode,
     title: couponTitle,
     subtitle: couponSubtitle,
     text,
@@ -17,7 +17,7 @@ export default function CouponTicket({ title, subtitle, coupon = {}, onCopy, cop
 
   const titleText = title || couponTitle || text || "Special Offer";
   const subtitleText = subtitle || couponSubtitle || subtext || "";
-  const code = rawCode || "N/A";
+  const code = rawCode || null;
 
   const [copied, setCopied] = useState(Boolean(copiedProp));
   useEffect(() => {
@@ -60,19 +60,29 @@ export default function CouponTicket({ title, subtitle, coupon = {}, onCopy, cop
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={() => handleCopy(code)}
-          aria-label={`Copy coupon code ${code}`}
-          title={`Copy coupon code ${code}`}
-          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[8px] px-2 text-[10px] font-bold text-white transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          style={{ backgroundColor: BRAND }}
-        >
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-white/20 bg-white/10">
-            {copied ? <Check size={10} /> : <Copy size={10} />}
+        {code ? (
+          <button
+            type="button"
+            onClick={() => handleCopy(code)}
+            aria-label={`Copy coupon code ${code}`}
+            title={`Copy coupon code ${code}`}
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[8px] px-2 text-[10px] font-bold text-white transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            style={{ backgroundColor: BRAND }}
+          >
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-white/20 bg-white/10">
+              {copied ? <Check size={10} /> : <Copy size={10} />}
+            </span>
+            <span className="max-w-[6.25rem] truncate">{copied ? "Copied" : code}</span>
+          </button>
+        ) : (
+          <span
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[8px] px-2 text-[10px] font-bold text-white"
+            style={{ backgroundColor: BRAND }}
+          >
+            <Check size={10} />
+            <span>Active</span>
           </span>
-          <span className="max-w-[6.25rem] truncate">{copied ? "Copied" : code}</span>
-        </button>
+        )}
       </div>
     </div>
   );

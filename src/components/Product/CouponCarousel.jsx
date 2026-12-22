@@ -3,7 +3,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import CouponTicket from "./CouponTicket";
 
 export const DEFAULT_COUPONS = [
-  { code: "DELANFAMILY", text: "Enjoy 10% OFF on your first order", amount: 0, items: 0 },
+  { code: null, text: "End Of Season Sale · Flat 20% Off Sitewide", subtext: "No code needed · Prices already reduced" },
 ];
 
 export default function CouponCarousel({ coupons = DEFAULT_COUPONS }) {
@@ -40,8 +40,8 @@ export default function CouponCarousel({ coupons = DEFAULT_COUPONS }) {
         className="flex gap-2.5 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar sm:gap-3 sm:overflow-visible"
         data-hide-scrollbar
       >
-        {items.map((coupon) => (
-          <div key={coupon.code} className="min-w-0 shrink-0 snap-start basis-[86%] sm:basis-0 sm:flex-1">
+        {items.map((coupon, i) => (
+          <div key={coupon.code ?? coupon.text ?? i} className="min-w-0 shrink-0 snap-start basis-[86%] sm:basis-0 sm:flex-1">
             <CouponTicket
               coupon={coupon}
               onCopy={copy}
