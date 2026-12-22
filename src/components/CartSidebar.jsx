@@ -756,16 +756,14 @@ export default function CartSidebar({ open, onOpenChange }) {
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-[13px] font-medium text-neutral-900 line-clamp-2 leading-snug">{title}</p>
                             <div className="shrink-0 flex flex-col items-end ml-1">
-                              <div className="flex items-center gap-1.5">
-                                {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
-                                  <span className="text-[11px] text-neutral-400 line-through tabular-nums leading-tight">
-                                    {displayPrice(Number(v.compareAtPrice.amount) * l.quantity)}
-                                  </span>
-                                )}
-                                <span className="text-[13px] font-semibold tabular-nums text-neutral-900">
-                                  {displayPrice(lineTotal?.amount)}
+                              <span className="text-[13px] font-semibold tabular-nums text-neutral-900 leading-tight">
+                                {displayPrice(lineTotal?.amount)}
+                              </span>
+                              {v?.compareAtPrice?.amount && Number(v.compareAtPrice.amount) > Number(v?.price?.amount ?? 0) && (
+                                <span className="text-[11px] text-neutral-400 line-through tabular-nums leading-tight mt-0.5">
+                                  {displayPrice(Number(v.compareAtPrice.amount) * l.quantity)}
                                 </span>
-                              </div>
+                              )}
                             </div>
                           </div>
 
