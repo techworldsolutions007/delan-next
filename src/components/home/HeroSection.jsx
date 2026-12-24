@@ -113,6 +113,16 @@ export default function HeroSlider() {
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center z-10 text-white text-center px-4 pb-8 sm:pb-10 md:pb-12">
         <h1 className="sr-only">Delan Premium Women&apos;s Fashion</h1>
 
+        {/* EOSS banner */}
+        <div className="mb-4 flex flex-col items-center gap-1">
+          <p className="montserrat-700 uppercase tracking-[0.2em] text-[11px] md:text-[13px] text-white/90">
+            End of Season Sale
+          </p>
+          <p className="text-white text-[28px] md:text-[42px] font-extrabold leading-none tracking-tight drop-shadow-lg">
+            <span className="font-light">Flat  <span className="text-white text-[28px] md:text-[42px] font-extrabold leading-none tracking-tight drop-shadow-lg">20% </span> off Sitewide</span>
+          </p>
+        </div>
+
         {/* CTA */}
         <Button
           asChild
