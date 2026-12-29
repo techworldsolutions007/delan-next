@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import { QuickBuyProvider } from '@/context/QuickBuyContext';
 import { AuthProvider } from '@/components/context/AuthContext';
 import Navbar from './Navbar';
-import Marquee from './Marquee';
+import SaleAwareStrip from './SaleAwareStrip';
 import Footer from './Footer';
 import Testimonial from './home/Testimonial';
 import PrBanner from './home/PrBanner';
@@ -27,7 +27,7 @@ export default function ClientLayout({ children }) {
 <ShopifyCookiesInit domain={process.env.NEXT_PUBLIC_SHOP_COOKIE_DOMAIN ?? ''} />
         <ScrollToTop />
         <main className="min-h-screen flex flex-col">
-          {!isProductPage && <Marquee />}
+          <SaleAwareStrip />
           <Navbar />
           <div
             className={isProductPage ? 'md:flex-grow' : 'flex-grow'}
