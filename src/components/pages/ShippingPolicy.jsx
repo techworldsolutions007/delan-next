@@ -189,8 +189,8 @@ const ShippingPolicy = () => {
 
           <ul className={listStyle}>
             <li>
-              Full COD is available on orders up to Rs. 4,599. For orders above
-              Rs. 4,599, only Partial COD is available.
+              Full COD is available on orders up to Rs. 3,599. For orders above
+              Rs. 3,599, only Partial COD is available.
             </li>
             <li>
               A Rs. 200 handling fee is charged on all COD and Partial COD
@@ -198,7 +198,7 @@ const ShippingPolicy = () => {
               non-refundable.
             </li>
             <li>
-              Partial COD: On orders above Rs. 4,599, 10% of the order value
+              Partial COD: On orders above Rs. 3,599, 10% of the order value
               will be charged upfront and is non-refundable. The remaining
               balance is collected at the time of delivery.
             </li>
@@ -206,6 +206,26 @@ const ShippingPolicy = () => {
               Delan reserves the right to restrict or withdraw COD availability
               based on pin code serviceability, order history, or other
               internal criteria.
+            </li>
+          </ul>
+
+          <h2 className={headingStyle}>Delan Coins</h2>
+
+          <ul className={listStyle}>
+            <li>
+              <strong>Earn:</strong> You earn <strong>500 Delan Coins</strong> for every Rs. 10,000 spent on the platform (across one or more orders).
+            </li>
+            <li>
+              <strong>Redeem:</strong> 100 Delan Coins = Rs. 5 off your next order. Coins can be applied at checkout as a discount.
+            </li>
+            <li>
+              Delan Coins are non-transferable, have no cash value, and cannot be exchanged for cash or store credit.
+            </li>
+            <li>
+              Coins earned on a returned order will be forfeited upon approval of the return.
+            </li>
+            <li>
+              Delan reserves the right to modify, suspend, or discontinue the Delan Coins programme at any time with reasonable notice.
             </li>
           </ul>
 

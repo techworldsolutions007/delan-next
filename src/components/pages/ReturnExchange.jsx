@@ -206,7 +206,7 @@ const ReturnExchange = () => {
             <h2 className={headingStyle}>8. Cash on Delivery (COD)</h2>
           </div>
           <ul className={listStyle}>
-            <li>Full COD is available on orders up to Rs. 4,599. For orders above Rs. 4,599, only Partial COD is available.</li>
+            <li>Full COD is available on orders up to Rs. 3,599. For orders above Rs. 3,599, only Partial COD is available.</li>
             <li>A Rs. 49 handling fee is charged on all orders at checkout.</li>
             <li>An additional Rs. 200 handling fee is applicable on all COD and Partial COD orders.</li>
             <li>Partial COD: 10% of the order value is charged upfront and is non-refundable. The remaining balance is collected at delivery.</li>

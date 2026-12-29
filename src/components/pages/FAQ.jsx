@@ -32,7 +32,7 @@ const FAQ = () => {
 
           <h3 className={questionStyle}>1. What payment methods do you accept?</h3>
           <p className={answerStyle}>
-            We accept all major credit cards, debit cards, UPI, net banking, and popular digital wallets through our secure payment gateway. Cash on Delivery (COD) is also available on eligible orders.
+            We accept all major credit cards, debit cards, UPI, net banking, and popular digital wallets through our secure payment gateway. Cash on Delivery (COD) is also available on eligible orders. Full COD is available on orders up to Rs. 3,599; above that, Partial COD applies.
           </p>
 
           <h2 className="text-lg font-bold text-primary/80 uppercase tracking-[0.12em] mt-10 mb-6 border-b border-primary/10 pb-2">
@@ -107,6 +107,30 @@ const FAQ = () => {
           </p>
           <p className={answerStyle}>
             <a href="https://delan1.myshopify.com/apps/return_prime" target="_blank" rel="noopener noreferrer" className={linkStyle}>Start a Return or Exchange &rarr;</a>
+          </p>
+
+          <h2 className="text-lg font-bold text-primary/80 uppercase tracking-[0.12em] mt-10 mb-6 border-b border-primary/10 pb-2">
+            Delan Coins
+          </h2>
+
+          <h3 className={questionStyle}>What are Delan Coins?</h3>
+          <p className={answerStyle}>
+            Delan Coins are our loyalty rewards. You earn coins on every purchase and can redeem them for discounts on future orders.
+          </p>
+
+          <h3 className={questionStyle}>How do I earn Delan Coins?</h3>
+          <p className={answerStyle}>
+            You earn <strong>500 Delan Coins</strong> for every <strong>Rs. 10,000</strong> spent on the platform. Coins are credited to your account after your order is delivered and the return window has passed.
+          </p>
+
+          <h3 className={questionStyle}>How do I redeem Delan Coins?</h3>
+          <p className={answerStyle}>
+            <strong>100 Delan Coins = Rs. 5</strong> off your order. You can apply your coins at checkout to get a discount on your purchase.
+          </p>
+
+          <h3 className={questionStyle}>Do Delan Coins expire?</h3>
+          <p className={answerStyle}>
+            Delan Coins are non-transferable and have no cash value. Coins earned on a returned order will be forfeited upon return approval. Delan reserves the right to modify or discontinue the coins programme at any time.
           </p>
 
           <h2 className="text-lg font-bold text-primary/80 uppercase tracking-[0.12em] mt-10 mb-6 border-b border-primary/10 pb-2">
